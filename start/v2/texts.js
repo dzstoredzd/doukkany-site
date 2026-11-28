@@ -10,7 +10,6 @@
       stepOf: 'المرحلة {n} من {t}',
 
       merchantQ: 'هل أنت تاجر؟',
-      merchantSub: 'دكّاني برنامج وتطبيق باش تسيّر محلك: البيع، السلعة، الديون والربح.',
       merchantYes: 'نعم، عندي محل',
       merchantSoon: 'راني نحضّر باش نفتح محل',
       merchantExplore: 'حاب غير نكتشف البرنامج',
@@ -151,7 +150,6 @@
       stepOf: 'Étape {n} sur {t}',
 
       merchantQ: 'Êtes-vous commerçant ?',
-      merchantSub: 'Doukkany est un logiciel et une application pour gérer un magasin : ventes, stock, crédits et bénéfices.',
       merchantYes: 'Oui, j’ai un magasin',
       merchantSoon: 'Je prépare l’ouverture d’un magasin',
       merchantExplore: 'Je veux juste découvrir le logiciel',

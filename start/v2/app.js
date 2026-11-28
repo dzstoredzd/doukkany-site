@@ -131,11 +131,17 @@
   }
 
   var SCREENS = {
+    // Owner 2026-11-28: no sub-title; the first 2 answers as big boxes side by side, the third
+    // full width under them.
     merchant: function () {
-      return head(t.merchantQ, t.merchantSub) + '<div class="choices">' +
-        choice('merchant:yes', 'i-bag', t.merchantYes, '', '#117A4B', state.merchant === 'yes') +
-        choice('merchant:soon', 'i-clock', t.merchantSoon, '', '#D97706', state.merchant === 'soon') +
-        choice('merchant:explore', 'i-search', t.merchantExplore, '', '#2563EB', state.merchant === 'explore') + '</div>';
+      function box(id, icon, title, color, wide) {
+        return '<button type="button" class="tile who' + (wide ? ' wide' : '') + '" data-act="merchant:' + id + '" style="--c:' + color + '" aria-pressed="' + (state.merchant === id) + '">' +
+          '<span class="ci">' + ic(icon) + '</span><b>' + esc(title) + '</b></button>';
+      }
+      return head(t.merchantQ) + '<div class="tiles">' +
+        box('yes', 'i-bag', t.merchantYes, '#117A4B') +
+        box('soon', 'i-clock', t.merchantSoon, '#D97706') +
+        box('explore', 'i-search', t.merchantExplore, '#2563EB', true) + '</div>';
     },
 
     activity: function () {

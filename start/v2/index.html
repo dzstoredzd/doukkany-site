@@ -102,6 +102,12 @@
   .tile b { font-size: 1.08rem; line-height: 1.35; }
 
   /* Device tiles: line icons on top; "both" takes the whole row */
+  /* Page one (owner 2026-11-28): 2 big boxes side by side, the third full width under them */
+  .tile.who { min-height: 138px; padding: 18px 12px; }
+  .tile.who .ci { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, #fff); }
+  .tile.who .ci .ic { width: 30px; height: 30px; }
+  .tile.who b { font-size: 1.1rem; }
+  .tile.who.wide { grid-column: 1 / -1; min-height: 112px; }
   .tile.dev .dic { display: flex; gap: 4px; color: var(--ink); }
   .tile.dev .dic .ic { width: 38px; height: 38px; stroke-width: 1.7; }
   .tile.dev.wide { grid-column: 1 / -1; min-height: 110px; }
@@ -184,7 +190,7 @@
   .gift .ic { width: 28px; height: 28px; color: var(--green); flex: none; }
   .gift b { display: block; color: var(--deep); }
   .gift p { color: var(--muted); font-size: .95rem; }
-  .q2 { font-weight: 700; font-size: 1.12rem; margin-top: 22px; }
+  .q2 { font-weight: 700; font-size: clamp(1.3rem, 5.4vw, 1.55rem); line-height: 1.4; text-align: center; margin-top: 24px; } /* owner: centred and bigger */
   .small { color: var(--muted); font-size: .92rem; margin-top: 10px; }
 
   /* Buying: delivery or WhatsApp (owner, 2026-11-28), then the delivery form, like /start/ */
@@ -311,7 +317,7 @@
 <script src="../../js/offer.js?v=4"></script>
 <script src="../../js/tracking.js?v=5"></script>
 <script src="flow.js?v=5"></script>
-<script src="texts.js?v=15"></script>
-<script src="app.js?v=17"></script>
+<script src="texts.js?v=16"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
