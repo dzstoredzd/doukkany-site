@@ -496,11 +496,13 @@
   // app, so it gets the course alone, without a number.
   function gifts(app) {
     var list = [];
-    if (plan() === 'pc') list.push(['i-phone', t.giftApp, t.giftAppD]);
+    // Owner 2026-11-29: the phone app gift has no line under it; the course says what it is for,
+    // with "the program" (PC offer) or "the app" (phone offer).
+    if (plan() === 'pc') list.push(['i-phone', t.giftApp, '']);
     list.push(['i-play-c', t.giftCourse, fill(t.giftD, { app: app })]);
     return list.map(function (g, i) {
       var label = list.length > 1 ? fill(t.giftN, { n: i + 1 }) : t.giftOne;
-      return '<div class="gift">' + ic(g[0]) + '<div><b>' + esc(label + ' ' + g[1]) + '</b><p>' + esc(g[2]) + '</p></div></div>';
+      return '<div class="gift">' + ic(g[0]) + '<div><b>' + esc(label + ' ' + g[1]) + '</b>' + (g[2] ? '<p>' + esc(g[2]) + '</p>' : '') + '</div></div>';
     }).join('');
   }
 

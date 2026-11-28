@@ -59,9 +59,8 @@
       appPc: 'البرنامج', appPhone: 'التطبيق',
       giftN: 'هدية {n}:', giftOne: 'هدية:',
       giftApp: 'تطبيق هاتف مُرافق',
-      giftAppD: 'تطبيق Android يتربط بالحاسوب في نفس Wi‑Fi تاع المحل: تبيع وتشوف السلعة من الهاتف.',
       giftCourse: 'دورة سريعة مجانية',
-      giftD: 'فيديوهات قصار داخل {app}، كل فيديو قريب دقيقة: أول تشغيل، كيفاش تزيد سلعة، أول بيعة، وبزاف حوايج أخرين.',
+      giftD: 'حتى تفهم كيفاه تخدم ب{app}',
 
       priceQ: 'سعر {app}',
       once: 'تفعيل مدى الحياة بدون اشتراكات',
@@ -199,9 +198,8 @@
       appPc: 'le logiciel', appPhone: 'l’application',
       giftN: 'Cadeau {n} :', giftOne: 'Cadeau :',
       giftApp: 'une application téléphone compagnon',
-      giftAppD: 'Application Android reliée au PC sur le même Wi‑Fi du magasin : vendez et voyez le stock depuis le téléphone.',
       giftCourse: 'une formation rapide gratuite',
-      giftD: 'De courtes vidéos dans {app}, environ une minute chacune : premier lancement, ajout d’un produit, première vente, et plus.',
+      giftD: 'Pour comprendre comment utiliser {app}',
 
       priceQ: 'Prix de {app}',
       once: 'Activation à vie, sans abonnement',
