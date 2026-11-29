@@ -107,6 +107,36 @@ test('/download/: every event and fixed value it sends is one the server keeps',
   }
 });
 
+// /start/v2/ (2026-11-29) uses the same counter with page 'start_v2'. Every event name and
+// every answer id it sends must be one the server keeps, or the Admin page would miss it.
+test('/start/v2/: every event and answer id it sends is one the server keeps', { skip: !fs.existsSync(SERVER) && 'app repo not next to this one' }, () => {
+  const server = fs.readFileSync(SERVER, 'utf8');
+  const listOf = key => (server.match(new RegExp(key + ": oneOf\\(\\[([^\\]]*)\\]")) || [, ''])[1];
+  const html = fs.readFileSync(path.join(__dirname, '../start/v2/index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(__dirname, '../start/v2/app.js'), 'utf8');
+  const V2 = require('../start/v2/flow.js');
+  assert.match(html, /<script src="\.\.\/counter\.js\?v=\d+"><\/script>/, 'the page loads the counter');
+  assert.ok(html.indexOf('counter.js') < html.indexOf('app.js'), 'before app.js');
+  assert.match(app, /var b = \{ page: 'start_v2', funnel_version: FV,/, 'every event says its page');
+  assert.ok(listOf('page').includes("'start_v2'") && listOf('funnel_version').includes("'start_v2'"));
+  assert.ok(C.KEYS.includes('merchant'));
+  const names = new Set([...app.matchAll(/count\((?:v === 'buy' \? )?'([a-z_]+)'(?: : '([a-z_]+)')?/g)]
+    .flatMap(m => [m[1], m[2]]).filter(Boolean));
+  assert.ok(names.size >= 18, 'found ' + names.size);
+  for (const name of names) assert.ok(server.includes(`'${name}'`), 'server does not accept event ' + name);
+  for (const [key, values] of [['merchant', V2.MERCHANT], ['activity', V2.ACTIVITIES.map(a => a.id)],
+    ['pain', V2.PAINS.map(p => p.id)], ['platform', V2.DEVICES.concat(['windows', 'android'])],
+    ['funnel_step', V2.STEPS]]) {
+    for (const v of values) assert.ok(listOf(key).includes(`'${v}'`), `server ${key} list misses ${v}`);
+  }
+  const countLines = app.split('\n').filter(l => /count\('/.test(l)).join('\n');
+  for (const key of ['method', 'link_type', 'purpose', 'pay']) {
+    const values = new Set([...countLines.matchAll(new RegExp(key + ": '([a-z_]+)'", 'g'))].map(m => m[1]));
+    for (const v of values) assert.ok(listOf(key).includes(`'${v}'`), `server ${key} list misses ${v}`);
+  }
+  assert.ok(V2.BAR.length <= 8, 'step_number at most 8 on the server');
+});
+
 test('/start/ says its page too', () => {
   const app = fs.readFileSync(path.join(__dirname, '../start/app.js'), 'utf8');
   assert.match(app, /var b = \{ page: 'start',/);

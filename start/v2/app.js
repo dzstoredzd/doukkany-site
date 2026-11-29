@@ -1,8 +1,9 @@
 /* Doukkany /start/v2/: screens and clicks. Rules: flow.js. Words: texts.js. Prices: ../../js/offer.js.
  * Answers stay in this tab (sessionStorage), only fixed ids. Events go to Google Tag Manager
- * (../../js/tracking.js) with funnel_version 'start_v2'; they never carry a name, a phone or
- * an address, and a failed send never stops the page. Our own anonymous counter (counter.js)
- * is NOT used here yet: its server accepts only the pages 'start' and 'download'. */
+ * (../../js/tracking.js) with funnel_version 'start_v2', and since 2026-11-29 to our own
+ * anonymous counter too (../counter.js, page 'start_v2', for Admin > Website; DECISIONS
+ * "Website counter on /start/v2/"). They never carry a name, a phone or an address, and a
+ * failed send never stops the page. */
 (function () {
   'use strict';
   var OFFER = window.DK_OFFER, F = window.DK_V2, TEXT = window.DK_V2_TEXT;
@@ -71,7 +72,7 @@
   function waTo(text) { return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text); }
   function waShare(text) { return 'https://wa.me/?text=' + encodeURIComponent(text); }
 
-  // ---- Analytics (GTM only; see the top of this file) ----
+  // ---- Analytics: Google Tag Manager (track) and our own counter (count) ----
   var startedOnce = false;
   function track(name, p) {
     try {
@@ -87,6 +88,45 @@
     } catch (e) {}
   }
   function priceParams() { return { license_type: plan(), value: price(), currency: OFFER.currency }; }
+
+  // Our own anonymous counter (../counter.js): the site-events server keeps only its own event
+  // names and fixed values, so these calls sit next to the GTM ones. Live only on the real site;
+  // ?dk_debug=1 elsewhere keeps the batches in window.__dkCounterSent. localStorage
+  // dk_internal = '1' marks the owner's own test visits (hidden in Admin by default).
+  var COUNTER = window.DK_COUNTER || null;
+  var COUNTER_LIVE = location.hostname === 'yousoft.site';
+  var REFERRER = (function () {
+    try {
+      var h = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : '';
+      return h && h !== location.hostname && /^[a-z0-9.-]{1,100}$/.test(h) ? h : '';
+    } catch (e) { return ''; }
+  })();
+  var ownCounter = (function () {
+    if (!COUNTER) return null;
+    try {
+      var debug = !COUNTER_LIVE && params.get('dk_debug') === '1';
+      var internal = false;
+      try { internal = localStorage.getItem('dk_internal') === '1'; } catch (e) {}
+      var ad = COUNTER.campaignFrom(location.search);
+      var c = COUNTER.createCounter({
+        on: COUNTER_LIVE || debug, internal: internal,
+        base: function () {
+          var b = { page: 'start_v2', funnel_version: FV, page_language: lang, device: DEVICE };
+          if (REFERRER) b.referrer = REFERRER;
+          Object.keys(ad).forEach(function (k) { b[k] = ad[k]; });
+          return b;
+        },
+        post: COUNTER_LIVE ? COUNTER.browserPost : function (url, body) {
+          (window.__dkCounterSent = window.__dkCounterSent || []).push(JSON.parse(body));
+        }
+      });
+      var leave = function () { c.flush(true); };
+      window.addEventListener('pagehide', leave);
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leave(); });
+      return c;
+    } catch (e) { return null; }
+  })();
+  function count(name, p) { try { if (ownCounter) ownCounter.count(name, p || {}); } catch (e) {} }
 
   // ---- Latest Windows installer (same feed as the app's auto-update and /download/) ----
   var latestPromise = null;
@@ -130,6 +170,30 @@
     return '<h1 tabindex="-1">' + esc(title) + '</h1>' + (sub ? '<p class="sub">' + esc(sub) + '</p>' : '');
   }
 
+  // Trust bar (2026-11-29 review): price screen only (owner 2026-11-29). Only true things: an Algerian
+  // program, selling works with no internet, help on WhatsApp. Never reviews or customer counts.
+  function trustBar() {
+    return '<ul class="trust">' +
+      '<li><span class="dz ltr">DZ</span><b>' + esc(t.trust.dz) + '</b></li>' +
+      '<li>' + ic('i-cloudoff') + '<b>' + esc(t.trust.offline) + '</b></li>' +
+      '<li><a data-act="help-wa" href="' + esc(waTo(t.helpText)) + '" target="_blank" rel="noopener">' + ic('i-wa', 'f') + '<b>' + esc(t.trust.help) + '</b></a></li></ul>';
+  }
+
+  // The video lessons (../../js/lessons.js): only their number, for the course gift. Without the
+  // list the page still works (the gift without its number). No video link on the benefits
+  // screen (owner 2026-11-29: removed).
+  var LESSONS = window.DK_LESSONS && Array.isArray(window.DK_LESSONS.videos) ? window.DK_LESSONS.videos : [];
+
+  // A benefit (2026-11-29 review: show the program, not only words): the tick and the title, the
+  // real app screen when there is one (F.SHOTS, demo shop), then one line.
+  function benefitItem(b) {
+    var f = t.feat[b.feature], shot = F.shotFor(b.feature);
+    return '<li><div class="g-head"><span class="ok">' + ic('i-check') + '</span><b>' + esc(f[0]) + '</b></div>' +
+      (shot ? '<figure class="g-shot"><img src="assets/feat-' + shot + '-' + lang + '.webp?v=1" alt="" width="480" height="550" loading="lazy" decoding="async">' + // the title is just above; 480x517-576 (space kept while it loads)
+        '<figcaption>' + esc(t.shotCap) + '</figcaption></figure>' : '') +
+      '<p>' + esc(f[1]) + '</p></li>';
+  }
+
   var SCREENS = {
     // Owner 2026-11-28: no sub-title; the first 2 answers as big boxes side by side, the third
     // full width under them.
@@ -168,30 +232,6 @@
       function tile(id, icons, title, sub, wide) {
         return '<button type="button" class="tile dev' + (wide ? ' wide' : '') + '" data-act="device:' + id + '" aria-pressed="' + (state.device === id) + '">' +
           '<span class="dic">' + icons + '</span><b>' + esc(title) + '</b>' + (sub ? '<small class="ltr">' + esc(sub) + '</small>' : '') + '</button>';
-  // Trust bar (2026-11-29 review): price screen only (owner 2026-11-29). Only true things: an Algerian
-  // program, selling works with no internet, help on WhatsApp. Never reviews or customer counts.
-  function trustBar() {
-    return '<ul class="trust">' +
-      '<li><span class="dz ltr">DZ</span><b>' + esc(t.trust.dz) + '</b></li>' +
-      '<li>' + ic('i-cloudoff') + '<b>' + esc(t.trust.offline) + '</b></li>' +
-      '<li><a data-act="help-wa" href="' + esc(waTo(t.helpText)) + '" target="_blank" rel="noopener">' + ic('i-wa', 'f') + '<b>' + esc(t.trust.help) + '</b></a></li></ul>';
-  }
-
-  // The video lessons (../../js/lessons.js): only their number, for the course gift. Without the
-  // list the page still works (the gift without its number). No video link on the benefits
-  // screen (owner 2026-11-29: removed).
-  var LESSONS = window.DK_LESSONS && Array.isArray(window.DK_LESSONS.videos) ? window.DK_LESSONS.videos : [];
-
-  // A benefit (2026-11-29 review: show the program, not only words): the tick and the title, the
-  // real app screen when there is one (F.SHOTS, demo shop), then one line.
-  function benefitItem(b) {
-    var f = t.feat[b.feature], shot = F.shotFor(b.feature);
-    return '<li><div class="g-head"><span class="ok">' + ic('i-check') + '</span><b>' + esc(f[0]) + '</b></div>' +
-      (shot ? '<figure class="g-shot"><img src="assets/feat-' + shot + '-' + lang + '.webp?v=1" alt="" width="480" height="550" loading="lazy" decoding="async">' + // the title is just above; 480x517-576 (space kept while it loads)
-        '<figcaption>' + esc(t.shotCap) + '</figcaption></figure>' : '') +
-      '<p>' + esc(f[1]) + '</p></li>';
-  }
-
       }
       return head(t.deviceQ) + '<div class="tiles">' +
         tile('pc', ic('i-pc'), t.devPc, t.devPcD) +
@@ -199,6 +239,8 @@
         tile('both', ic('i-phone') + ic('i-pc'), t.devBoth, '', true) + '</div>';
     },
 
+    // 2026-11-29 review: what the offer gives before the price, then the 2 buttons one under the
+    // other (was 2 boxes side by side, owner 2026-11-28): "try" big and green first, "buy" under it.
     price: function () {
       var app = appWord();
       return '<p class="eyebrow">' + esc(t.priceTop) + '</p>' + head(t.priceQ) +
@@ -243,8 +285,6 @@
     return '<button type="button" class="opt pay-opt" data-act="pay:' + id + '" aria-pressed="' + (buyer.pay === id) + '">' +
       '<span class="tick">' + ic('i-check') + '</span><span class="pay-ic">' + ic(icon) + '</span>' +
       '<span class="pay-t"><b>' + esc(title) + '</b><small>' + esc(desc) + '</small><span class="pay-p">' + esc(priceTxt) + '</span>' +
-    // 2026-11-29 review: what the offer gives before the price, then the 2 buttons one under the
-    // other (was 2 boxes side by side, owner 2026-11-28): "try" big and green first, "buy" under it.
       (note ? '<span class="pay-n' + (quietNote ? ' quiet' : '') + '">' + esc(note) + '</span>' : '') + '</span></button>';
   }
 
@@ -318,6 +358,23 @@
   }
   function bad(on, id) { return on ? ' aria-invalid="true" aria-describedby="' + id + '-err"' : ''; }
 
+  // "How do I know?" (2026-11-29 review): 3 steps and an example of the 2 lines the PC shows
+  // (Settings > System > About, reached by a right click on the Windows button; same on Windows
+  // 10 and 11). Opens by itself on "I don't know". The example is drawn here, it is not a real
+  // screenshot of Windows. `winHowOpen`: null until the visitor opens or closes it by hand, then
+  // their choice is kept when the form is redrawn (set on the summary click only: a <details open>
+  // put in by innerHTML also fires 'toggle', which must not count as a choice).
+  var winHowOpen = null;
+  function winHow() {
+    var open = winHowOpen !== null ? winHowOpen : buyer.win === 'unknown';
+    return '<details class="win-how" id="win-how"' + (open ? ' open' : '') + '><summary>' + ic('i-help') + esc(t.winHowT) + '</summary>' +
+      '<ol class="steps">' + t.winHow.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+      '<div class="win-ex" dir="ltr" lang="fr"><span class="ex-tag" lang="' + lang + '">' + esc(t.winHowEx) + '</span>' +
+      '<div><span>Édition</span><b><mark>Windows 11</mark> Famille</b></div>' +
+      '<div><span>Type du système</span><b>Système d’exploitation <mark>64 bits</mark></b></div></div>' +
+      '<p class="small">' + esc(t.winHowOk) + '</p></details>';
+  }
+
   function codForm() {
     loadPlaces();
     var probs = buyer.tried ? F.orderProblems(buyerForCheck()) : [];
@@ -358,23 +415,6 @@
     }
     // The commune box shows from the start (owner 2026-11-28), waiting for the wilaya.
     var communeWait = function (msg) {
-  // "How do I know?" (2026-11-29 review): 3 steps and an example of the 2 lines the PC shows
-  // (Settings > System > About, reached by a right click on the Windows button; same on Windows
-  // 10 and 11). Opens by itself on "I don't know". The example is drawn here, it is not a real
-  // screenshot of Windows. `winHowOpen`: null until the visitor opens or closes it by hand, then
-  // their choice is kept when the form is redrawn (set on the summary click only: a <details open>
-  // put in by innerHTML also fires 'toggle', which must not count as a choice).
-  var winHowOpen = null;
-  function winHow() {
-    var open = winHowOpen !== null ? winHowOpen : buyer.win === 'unknown';
-    return '<details class="win-how" id="win-how"' + (open ? ' open' : '') + '><summary>' + ic('i-help') + esc(t.winHowT) + '</summary>' +
-      '<ol class="steps">' + t.winHow.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
-      '<div class="win-ex" dir="ltr" lang="fr"><span class="ex-tag" lang="' + lang + '">' + esc(t.winHowEx) + '</span>' +
-      '<div><span>Édition</span><b><mark>Windows 11</mark> Famille</b></div>' +
-      '<div><span>Type du système</span><b>Système d’exploitation <mark>64 bits</mark></b></div></div>' +
-      '<p class="small">' + esc(t.winHowOk) + '</p></details>';
-  }
-
       return field('b-commune', t.fCommune, '<select id="b-commune" disabled' + bad(msg, 'b-commune') + '><option>' + esc(t.fWilayaFirst) + '</option></select>', msg);
     };
     if (placesState !== 'ok') return field('b-wilaya', t.fWilaya, '<select id="b-wilaya" disabled><option>' + esc(t.fLoading) + '</option></select>') + communeWait(null);
@@ -469,6 +509,7 @@
     if (order.state === 'sending') return; // a double tap sends once
     var probs = F.orderProblems(buyerForCheck());
     if (probs.length) {
+      count('checkout_validation_failed', { pay: 'cod', field: probs[0][0], field_count: probs.length, license_type: plan() });
       buyer.tried = true;
       redrawForm();
       var f = probs[0][0];
@@ -501,7 +542,11 @@
     order.state = 'sending';
     redrawForm('cod-btn');
     postOrder(body).then(function (res) {
-      if (!res.ok) { order.state = 'failed'; if (current === 'buy') redrawForm('cod-btn'); return; }
+      if (!res.ok) {
+        count('order_submission_failed', { pay: 'cod', license_type: plan() });
+        order.state = 'failed'; if (current === 'buy') redrawForm('cod-btn'); return;
+      }
+      count('order_submitted', { pay: 'cod', license_type: plan() });
       // Success only once the server said ok. Only now the Meta Lead (contact_form_submitted),
       // with the event id the server got (when it got one).
       try {
@@ -636,7 +681,8 @@
     if (h) { try { h.focus({ preventScroll: true }); } catch (e) {} }
     window.scrollTo(0, 0);
     track('funnel_step_viewed', { funnel_step: step, step_number: n });
-    if (step === 'price') track('pricing_viewed', priceParams());
+    count('step_viewed', { funnel_step: step, step_number: n });
+    if (step === 'price') { track('pricing_viewed', priceParams()); count('offer_viewed', { license_type: plan() }); }
   }
 
   function go(step, replace) {
@@ -684,6 +730,7 @@
       case 'go': go(v); break;
       case 'merchant':
         state.merchant = v; save();
+        count('merchant_selected', { merchant: v });
         go('activity');
         break;
       case 'activity':
@@ -691,6 +738,7 @@
         state.pains = state.pains.filter(function (p) { return F.painsFor(v).some(function (x) { return x.id === p; }); });
         save();
         track('activity_selected', { activity: v });
+        count('activity_selected', { activity: v });
         go('pains');
         break;
       case 'pain': {
@@ -701,20 +749,27 @@
         break;
       }
       case 'pains-next':
-        state.pains.forEach(function (p) { track('pain_selected', { pain: p, selected: true, activity: state.activity, pain_count: state.pains.length }); });
+        state.pains.forEach(function (p) {
+          track('pain_selected', { pain: p, selected: true, activity: state.activity, pain_count: state.pains.length });
+          count('pain_selected', { pain: p, selected: true, activity: state.activity, pain_count: state.pains.length });
+        });
+        if (state.pains.length) count('challenges_selected', { pain_count: state.pains.length, activity: state.activity });
+        else count('challenges_skipped', { activity: state.activity });
         go('benefits');
         break;
-      case 'pains-none': state.pains = []; save(); go('benefits'); break;
+      case 'pains-none': state.pains = []; save(); count('challenges_skipped', { activity: state.activity }); go('benefits'); break;
       case 'device':
         state.device = v; save();
         if (order.state !== 'sending') order.state = 'idle'; // another offer = a new order
         track('device_selected', { platform: v });
+        count('device_selected', { platform: v });
         go('price');
         break;
       case 'pay':
         if (buyer.pay === v) break;
         buyer.pay = v; saveBuyer();
         if (v === 'cod') track('purchase_form_started', { pay: 'cod', license_type: plan() });
+        count('payment_method_selected', { pay: v === 'cod' ? 'cod' : 'prepaid', license_type: plan() });
         var y = window.scrollY;
         render('buy');
         window.scrollTo(0, y); // stay where the choice was made
@@ -723,31 +778,49 @@
       case 'win': buyer.win = v; buyerEdited(); redrawForm(); break;
       case 'tophone': // the PC is not Windows 10+ 64-bit: the phone offer instead
         state.device = 'phone'; save(); buyer.win = ''; saveBuyer();
+        count('device_selected', { platform: 'phone' });
         if (order.state !== 'sending') order.state = 'idle';
         go('price');
         break;
       case 'intent':
         track('intention_selected', { intention: v, license_type: plan() });
+        count(v === 'buy' ? 'purchase_journey_selected' : 'trial_journey_selected', { journey: v, intention: v, license_type: plan() });
         go(v);
         break;
       case 'dl-win':
         track('windows_download_clicked', { platform: 'windows', link_type: el.getAttribute('data-kind') || 'release_page', app_version: el.getAttribute('data-version') || undefined, download_trigger: 'button', funnel_step: current, journey: current === 'buy' ? 'buy' : 'trial' });
+        count('download_clicked', { platform: 'windows', link_type: el.getAttribute('data-kind') || 'release_page', app_version: el.getAttribute('data-version') || undefined, download_trigger: 'button', funnel_step: current, journey: current === 'buy' ? 'buy' : 'trial' });
         break;
       case 'dl-play':
         track('google_play_clicked', { platform: 'android', link_type: 'play_store', download_trigger: 'button', funnel_step: current, journey: current === 'buy' ? 'buy' : 'trial' });
+        count('download_clicked', { platform: 'android', link_type: 'play_store', download_trigger: 'button', funnel_step: current, journey: current === 'buy' ? 'buy' : 'trial' });
         break;
-      case 'copy-pc': copy(winLink('copy')); track('download_link_copied', { method: 'clipboard', platform: 'windows' }); break;
-      case 'copy-play': copy(playUrl()); track('download_link_copied', { method: 'clipboard', platform: 'android' }); break;
-      case 'share-pc': track('download_link_shared', { method: 'whatsapp', platform: 'windows' }); break;
-      case 'share-play': track('download_link_shared', { method: 'whatsapp', platform: 'android' }); break;
-      case 'mail-pc': track('download_email_app_opened', { method: 'mailto' }); break;
+      case 'copy-pc': copy(winLink('copy')); track('download_link_copied', { method: 'clipboard', platform: 'windows' }); count('download_link_copied', { method: 'clipboard', platform: 'windows' }); break;
+      case 'copy-play': copy(playUrl()); track('download_link_copied', { method: 'clipboard', platform: 'android' }); count('download_link_copied', { method: 'clipboard', platform: 'android' }); break;
+      case 'share-pc': track('download_link_shared', { method: 'whatsapp', platform: 'windows' }); count('download_link_shared', { method: 'whatsapp', platform: 'windows' }); break;
+      case 'share-play': track('download_link_shared', { method: 'whatsapp', platform: 'android' }); count('download_link_shared', { method: 'whatsapp', platform: 'android' }); break;
+      case 'mail-pc': track('download_email_app_opened', { method: 'mailto' }); count('download_email_app_opened', { method: 'mailto' }); break;
       case 'buy-wa':
         track('purchase_requested', { method: 'whatsapp', license_type: plan(), value: price(), currency: OFFER.currency });
         track('funnel_completed', { method: 'whatsapp_order', license_type: plan() });
+        count('whatsapp_clicked', { purpose: 'order', method: 'whatsapp', link_type: 'whatsapp', pay: 'prepaid', license_type: plan() });
         break;
-      case 'buy-call': track('whatsapp_support_clicked', { method: 'call', link_type: 'phone', purpose: 'order' }); break;
-      case 'help-wa': track('whatsapp_support_clicked', { method: 'help', link_type: 'whatsapp' }); break;
+      case 'buy-call':
+        track('whatsapp_support_clicked', { method: 'call', link_type: 'phone', purpose: 'order' });
+        count('whatsapp_clicked', { purpose: 'order', method: 'call', license_type: plan() });
+        break;
+      case 'help-wa':
+        track('whatsapp_support_clicked', { method: 'help', link_type: 'whatsapp' });
+        count('whatsapp_clicked', { purpose: 'help', method: 'help', link_type: 'whatsapp', funnel_step: current });
+        break;
     }
+  });
+
+  // The "how do I know my Windows?" box: the visitor's own open/close is kept across redraws.
+  // The click comes before the box changes, so the new state is the opposite of the current one.
+  view.addEventListener('click', function (e) {
+    var s = e.target.closest && e.target.closest('#win-how > summary');
+    if (s) winHowOpen = !s.parentNode.open;
   });
 
   // ---- The delivery form: typing never redraws (the focus stays); a list choice does ----
@@ -796,6 +869,7 @@
     if (!first) {
       try { var u = new URL(location.href); if (lang === 'ar') u.searchParams.delete('lang'); else u.searchParams.set('lang', lang); history.replaceState(history.state, '', u.toString()); } catch (e) {}
       track('language_changed', { from_language: from, to_language: lang });
+      count('language_changed', { from_language: from, to_language: lang });
       render(current);
     }
   }
@@ -806,12 +880,6 @@
   // ---- Start ----
   setLang(lang, true);
   track('sales_funnel_viewed', {});
+  count('page_viewed', {});
   go((location.hash || '').replace(/^#/, '') || 'merchant', true);
 })();
-  // The "how do I know my Windows?" box: the visitor's own open/close is kept across redraws.
-  // The click comes before the box changes, so the new state is the opposite of the current one.
-  view.addEventListener('click', function (e) {
-    var s = e.target.closest && e.target.closest('#win-how > summary');
-    if (s) winHowOpen = !s.parentNode.open;
-  });
-
