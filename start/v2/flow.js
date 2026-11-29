@@ -4,8 +4,9 @@
  * The screens, in order (7 places on the progress bar, owner 2026-11-28):
  *   merchant  Are you a shop owner? yes / opening a shop soon / just looking (all go on)
  *   activity  What kind of shop? (8 picture tiles)
- *   pains     Do you have these problems in your shop? (several, or none)
- *   benefits  How Doukkany helps: one benefit per problem picked (none: the shop type's best 3)
+ *   pains     Do you have these problems in your shop? (several, or none; or "organise my shop")
+ *   benefits  How Doukkany helps: one benefit per problem picked, with a real app screen when
+ *             there is one (none picked: the shop type's best 3)
  *   device    Which device: computer, phone or tablet, or both together?
  *   price     The price, the free video course, then "try 14 days" or "buy now"
  *   trial     Download link (by the device chosen and the device the visitor is on)
@@ -31,17 +32,25 @@
     { id: 'other',     emoji: '🏪',       features: ['barcode', 'credit', 'stock', 'profit'] }                // convenience store
   ];
 
-  // Problems: the owner's 6 (2026-11-28 picture), same ids as /start/ where the meaning is the
-  // same. `fix`: the real Doukkany feature that answers it. "away" (watching the shop while away)
-  // has no remote view in Doukkany today (the tunnel is not live), so it shows the cash drawer
-  // check, which is real; never promise watching from far away here.
+  // Problems: the owner's list (2026-11-28 picture), in the merchant's own words (2026-11-29
+  // review: "words the merchant sees himself in"). Same ids as /start/ where the meaning is the
+  // same. `fix`: the real Doukkany feature that answers it.
+  //   stockout    "I only notice when the stock is gone": the low stock alert.
+  //   topprofit   "I don't know which product makes me the most money": the "Most profitable
+  //               products" report (was 'bestsellers' = most sold; the meaning changed, so the id did).
+  //   away        "I don't know what was sold while I was away": every sale is kept with its time,
+  //               and the drawer check at night. Doukkany has no remote view today (the tunnel is
+  //               not live): never promise watching the shop from far away here.
+  //   organize    "I want to organise my shop and work like a pro": a wish, not a problem, so no
+  //               fix of its own: it adds the shop type's best features (see benefits()).
   var PAINS = [
-    { id: 'profit',      fix: 'profit' },
-    { id: 'stockout',    fix: 'stock' },
-    { id: 'credit',      fix: 'credit' },
-    { id: 'slow',        fix: 'barcode' },
-    { id: 'bestsellers', fix: 'bestsellers' },
-    { id: 'away',        fix: 'cash' }
+    { id: 'profit',    fix: 'profit' },
+    { id: 'stockout',  fix: 'lowstock' },
+    { id: 'credit',    fix: 'credit' },
+    { id: 'slow',      fix: 'barcode' },
+    { id: 'topprofit', fix: 'topprofit' },
+    { id: 'away',      fix: 'away' },
+    { id: 'organize',  fix: null }
   ];
 
   // First answer: has a shop, opening one soon, or just looking at the program.
@@ -59,18 +68,36 @@
   function painsFor() { return PAINS.slice(); }
 
   // The benefits to show: what fixes each problem the visitor picked (in their order, no
-  // repeats). No problem picked: the shop type's best `max` features (default 3).
+  // repeats). No problem picked, or "organize" picked: the shop type's best `max` features
+  // (default 3) are added, skipping the ones already shown.
   // Returns [{ feature, pain }] (pain = the problem it answers, or null).
+  // COVERS: a feature that already says what another one says (same words, same picture), so
+  // the other is never added after it: low stock alert ⊃ stock, "while away" ⊃ cash drawer.
+  var COVERS = { lowstock: ['stock'], away: ['cash'] };
   function benefits(activityId, pains, max) {
-    var out = [], seen = {};
+    var out = [], seen = {}, wantsMore = false;
     (pains || []).forEach(function (pid) {
       var p = PAINS.filter(function (x) { return x.id === pid; })[0];
-      if (p && !seen[p.fix]) { seen[p.fix] = 1; out.push({ feature: p.fix, pain: p.id }); }
+      if (!p) return;
+      if (!p.fix) { wantsMore = true; return; }
+      if (!seen[p.fix]) {
+        seen[p.fix] = 1;
+        (COVERS[p.fix] || []).forEach(function (c) { seen[c] = 1; });
+        out.push({ feature: p.fix, pain: p.id });
+      }
     });
-    if (out.length) return out;
+    if (out.length && !wantsMore) return out;
     var a = activity(activityId) || activity('other');
-    return a.features.slice(0, max || 3).map(function (f) { return { feature: f, pain: null }; });
+    a.features.filter(function (f) { return !seen[f]; }).slice(0, max || 3)
+      .forEach(function (f) { out.push({ feature: f, pain: null }); });
+    return out;
   }
+
+  // Real Doukkany screens for the benefits (assets/feat-<shot>-<lang>.webp, cropped from the Play
+  // pictures of the demo shop, phone_v3). A feature without a real screen shows its words only:
+  // never a drawn or made-up screen.
+  var SHOTS = { profit: 'profit', stock: 'stock', lowstock: 'stock', credit: 'credit', cash: 'cash', away: 'cash', barcode: 'sell' };
+  function shotFor(feature) { return SHOTS[feature] || null; }
 
   // Offer for the device chosen: a computer, or a computer and a phone = "One PC" (the phone
   // app is free with it, linked to the PC); a phone = "Phone only".
@@ -157,7 +184,7 @@
 
   var FLOW = {
     ACTIVITIES: ACTIVITIES, PAINS: PAINS, MERCHANT: MERCHANT, DEVICES: DEVICES, STEPS: STEPS, BAR: BAR,
-    activity: activity, painsFor: painsFor, benefits: benefits, planFor: planFor, getPlan: getPlan,
+    activity: activity, painsFor: painsFor, benefits: benefits, SHOTS: SHOTS, shotFor: shotFor, planFor: planFor, getPlan: getPlan,
     allowed: allowed, barIndex: barIndex, clean: clean,
     payWays: payWays, phoneOk: phoneOk, orderProblems: orderProblems, orderRef: orderRef, orderDevices: orderDevices
   };

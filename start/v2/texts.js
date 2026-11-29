@@ -1,5 +1,6 @@
 /* Doukkany /start/v2/: the words (Arabic: Algerian Darija, the owner's own words from the
- * 2026-11-28 pictures, owner: "Yes, Darija"; French).
+ * 2026-11-28 pictures, owner: "Yes, Darija"; French). 2026-11-29: the review's words (problems,
+ * price screen, trust bar, how to pay, Windows check).
  * {x} = a value filled by the page. Prices never live here (../../js/offer.js). */
 (function (root) {
   'use strict';
@@ -23,10 +24,12 @@
 
       painsQ: 'هل تواجه هذي المشاكل في محلك؟',
       painsSub: 'تقدر تختار أكثر من إجابة',
+      // The merchant's own words (2026-11-29 review).
       pain: {
-        profit: 'ما نعرفش شحال ربحت اليوم', stockout: 'ما نعرفش واش باقي في المخزون',
-        credit: 'ننسى ديون الزبائن', slow: 'نضيع وقت في الحساب والبيع',
-        bestsellers: 'صعوبة معرفة السلع الأكثر مبيعًا', away: 'صعوبة مراقبة المحل في غيابي'
+        profit: 'نبيع النهار كامل وما نعرفش شحال ربحت', stockout: 'ما نفيقش بالسلعة حتى تخلص',
+        credit: 'نسجل الكريدي في الكراس وننسى الحساب', slow: 'نضيع وقت نحسب الأسعار والباقي',
+        topprofit: 'ما نعرفش واش من سلعة راهي تربحني أكثر', away: 'ما نعرفش واش تباع كي نكون غايب',
+        organize: 'حاب ننظم محلي ونخدم بطريقة احترافية'
       },
       painsNext: 'واصل',
       painsNone: 'ما عنديش هذي المشاكل',
@@ -35,19 +38,25 @@
       benefitsQ: 'هكذا يقدر دكاني يعاونك!',
       benefitsBtn: 'شوف النسخة المناسبة لمحلك',
       feat: {
-        profit: ['اعرف أرباحك الحقيقية', 'شوف مبيعاتك وأرباحك حسب البيانات المسجلة.'],
-        stock: ['تحكم في المخزون', 'اعرف الكميات المتبقية وتنبيهات نقص السلع.'],
+        profit: ['اعرف شحال ربحت اليوم', 'ملخص اليوم يعطيك المبيعات والربح، بلا حسابات.'],
+        stock: ['تحكم في المخزون', 'تشوف شحال باقي من كل سلعة.'],
         credit: ['ما تنساش ديون الزبائن', 'تعرف شكون عليه وشحال، وتبعثلو تذكير في واتساب.'],
-        barcode: ['بيع أسرع', 'بالباركود السلعة تدخل للفاتورة في ثانية، والبرنامج يحسب وحدو.'],
-        bestsellers: ['اعرف واش يتباع أكثر', 'تقرير السلع الأكثر مبيعًا، باش تعرف واش تشري أكثر.'],
+        barcode: ['بيع أسرع', 'بالباركود السلعة تدخل في ثانية، والبرنامج يحسب المجموع والباقي وحدو.'],
+        topprofit: ['اعرف واش من سلعة تربحك أكثر', 'تقرير «المنتجات الأكثر ربحًا» يوريلك وين راه الربح.'],
+        away: ['اعرف واش تباع وانت غايب', 'كل بيعة تتسجل بالوقت، وفي العشية تغلق الصندوق وتعرف إذا كاين نقص.'],
         cash: ['تحكم في الصندوق', 'تفتح الصندوق الصباح وتغلقو العشية، وتعرف إذا كاين نقص.'],
-        lowstock: ['تنبيه قبل ما تكمل السلعة', 'تعاود تشري في الوقت.'],
+        lowstock: ['تنبيه قبل ما تكمل السلعة', 'تشوف شحال باقي من كل سلعة، والبرنامج ينبهك باش تعاود تشري في الوقت.'],
         expiry: ['تنبيه قبل ما تفوت الصلاحية', 'تعرف السلع اللي قربت صلاحيتها تفوت.'],
         discount: ['تخفيضات وعروض', 'تخفيض على الفاتورة ولا على السلعة.'],
         repairs: ['تابع كل تصليح', 'رقم التصليح وحالتو، وتطبع ورقة التصليح.'],
         loyalty: ['نقاط الوفاء', 'الزبون يجمع النقاط ويرجعلك.'],
         search: ['تلقى السلعة في ثانية', 'بحث بالاسم، بالمرجع ولا بالباركود.']
       },
+
+      shotCap: 'صورة حقيقية من دكّاني',
+
+      // Trust bar (2026-11-29 review): only true things; never made-up reviews or customer counts.
+      trust: { dz: 'برنامج جزائري', offline: 'يخدم بلا أنترنت', help: 'مساعدة في واتساب' },
 
       deviceQ: 'بأي جهاز تحب تخدم؟',
       devPc: 'حاسوب', devPcD: 'Windows',
@@ -59,16 +68,21 @@
       appPc: 'البرنامج', appPhone: 'التطبيق',
       giftN: 'هدية {n}:', giftOne: 'هدية:',
       giftApp: 'تطبيق هاتف مُرافق',
-      giftCourse: 'دورة سريعة مجانية',
-      giftD: 'حتى تفهم كيفاه تخدم ب{app}',
+      giftCourse: 'دروس فيديو مجانية', giftCourseN: '{n} درس فيديو مجاني',
+      giftD: 'تتعلم تخدم ب{app} خطوة بخطوة',
 
-      priceQ: 'سعر {app}',
-      once: 'تفعيل مدى الحياة بدون اشتراكات',
-      plan: { pc: 'حاسوب واحد', phone: 'هاتف Android واحد' },
+      // Price screen (2026-11-29 review): what the offer gives first, then the price.
+      priceTop: 'العرض المناسب لنشاطك',
+      priceQ: 'كلش اللي تحتاجو باش تسيّر محلك',
+      version: { pc: 'نسخة الحاسوب', phone: 'نسخة الهاتف' },
+      payOnce: 'تخلّص مرة وحدة برك',
+      once: 'تفعيل مدى الحياة لحاسوب واحد، بلا اشتراك',
+      oncePhone: 'تفعيل مدى الحياة لهاتف واحد، بلا اشتراك',
+      includes: ['تسيير المبيعات والمخزون', 'متابعة الأرباح وديون الزبائن', 'البيع بالباركود وطباعة الوصل', 'يخدم بلا أنترنت (الأنترنت غير مرة وحدة للتفعيل)'],
       // In the WhatsApp order only: the PC offer is 'pc_phone' (PC + phone app), never a PC-only code.
       waPlan: { pc: 'حاسوب واحد + تطبيق الهاتف', phone: 'هاتف Android واحد' },
-      buyOrTry: 'تحب تشري {app} دركا، ولا تجربو {days} يوم مجانا قبل ما تقرر؟',
       tryBtn: 'نجرّب {days} يوم مجانا',
+      tryNote: 'بلا ما تخلّص والو، وتقرر من بعد',
       buyBtn: 'نشري دركا',
 
       trialQ: 'حمّل دكّاني وجرّبو {days} يوم مجانا',
@@ -83,14 +97,26 @@
 
       // Delivery or WhatsApp (owner, 2026-11-28, like /start/)
       payQ: 'كيفاش تحب تشري؟',
-      payCodT: 'التوصيل للدار', payCodD: 'نبعثولك فلاشة دكّاني لدارك، وتخلّص كي توصلك.',
-      payCodPrice: '{total} دج', payCodNote: 'فيها التوصيل للدار: {delivery} دج',
-      payWaT: 'واتساب', payWaD: 'تخلّص ببريدي موب ولا CCP، ونبعثولك الكود في واتساب.',
-      payWaPrice: '{total} دج',
+      // The choice is how to pay (2026-11-29 review), not "delivery or WhatsApp".
+      payCodT: 'الدفع عند الاستلام', payCodD: 'نبعثولك فلاشة دكّاني لدارك، وتخلّص كي توصلك.',
+      payCodPrice: '{total} دج', payCodNote: 'السعر فيه التوصيل للدار ({delivery} دج)',
+      payWaT: 'تخلّص دركا ببريدي موب ولا CCP', payWaD: 'كود التفعيل يجيك في واتساب. بلا فلاشة وبلا توصيل.',
+      payWaPrice: '{total} دج', payWaNote: 'بلا مصاريف التوصيل',
       paySafe: 'ما تبعث لحتى واحد الرقم السري ولا الكود تاع البطاقة. حنا ما نطلبوهمش.',
       winQ: 'الحاسوب تاعك فيه Windows 10 ولا أحدث، 64 بت؟',
       win_yes: 'إيه', win_no: 'لا', win_unknown: 'ما نعرفش',
       winUnknownOk: 'عادي: تقدر تكمّل الطلب، ونتأكدو معاك في التيليفون قبل ما نبعثو الفلاشة.',
+      // How to check the PC (2026-11-29 review). Windows words are shown in French and Arabic:
+      // most shop PCs in Algeria are in French.
+      winHowT: 'كيفاش نعرف؟ (دقيقة وحدة)',
+      winHow: [
+        'في الحاسوب، اضغط بالزر اليمين تاع الفأرة على زر Windows اللي في الشريط لتحت.',
+        'اختار «Système» (ولا «النظام»).',
+        'شوف السطرين هذوما:'
+      ],
+      winHowEx: 'مثال',
+      // ⁦…⁩ keep each Latin piece in one block inside the Arabic line.
+      winHowOk: 'إذا شفت ⁦Windows 10⁩ ولا ⁦Windows 11⁩، وشفت ⁦64 bits⁩، البرنامج يخدم في حاسوبك.',
       winNoText: 'دكّاني للحاسوب يخدم غير على Windows 10 ولا أحدث، 64 بت. تقدر تاخذ عرض الهاتف، ولا كلّمنا ونشوفو معاك.',
       toPhoneOffer: 'نشوف عرض الهاتف',
       errWin: 'جاوب على السؤال هذا باش نعرفو إذا البرنامج يخدم في الحاسوب تاعك.',
@@ -163,9 +189,10 @@
       painsQ: 'Avez-vous ces problèmes dans votre magasin ?',
       painsSub: 'Vous pouvez choisir plusieurs réponses',
       pain: {
-        profit: 'Je ne sais pas combien j’ai gagné aujourd’hui', stockout: 'Je ne sais pas ce qui reste en stock',
-        credit: 'J’oublie les dettes des clients', slow: 'Je perds du temps à calculer et à vendre',
-        bestsellers: 'Difficile de savoir ce qui se vend le plus', away: 'Difficile de surveiller le magasin en mon absence'
+        profit: 'Je vends toute la journée sans savoir combien j’ai gagné', stockout: 'Je remarque la rupture quand le produit est déjà fini',
+        credit: 'Je note le crédit dans un cahier et j’oublie les comptes', slow: 'Je perds du temps à calculer les prix et la monnaie',
+        topprofit: 'Je ne sais pas quel produit me rapporte le plus', away: 'Je ne sais pas ce qui a été vendu quand je suis absent',
+        organize: 'Je veux organiser mon magasin et travailler comme un pro'
       },
       painsNext: 'Continuer',
       painsNone: 'Je n’ai pas ces problèmes',
@@ -174,19 +201,24 @@
       benefitsQ: 'Voici comment Doukkany peut vous aider !',
       benefitsBtn: 'Voir la version adaptée à votre magasin',
       feat: {
-        profit: ['Connaissez vos vrais bénéfices', 'Vos ventes et vos bénéfices selon les données enregistrées.'],
-        stock: ['Maîtrisez votre stock', 'Les quantités restantes et des alertes de stock bas.'],
+        profit: ['Sachez combien vous avez gagné aujourd’hui', 'Le résumé du jour donne les ventes et le bénéfice, sans calcul.'],
+        stock: ['Maîtrisez votre stock', 'La quantité qui reste pour chaque produit.'],
         credit: ['N’oubliez plus les dettes des clients', 'Qui vous doit et combien, et un rappel par WhatsApp.'],
-        barcode: ['Vendez plus vite', 'Au code-barres, le produit entre sur le ticket en une seconde, le calcul est automatique.'],
-        bestsellers: ['Sachez ce qui se vend le plus', 'Le rapport des produits les plus vendus, pour savoir quoi racheter.'],
+        barcode: ['Vendez plus vite', 'Au code-barres, le produit entre en une seconde ; le total et la monnaie sont calculés pour vous.'],
+        topprofit: ['Sachez quel produit rapporte le plus', 'Le rapport « Produits les plus rentables » montre où est le bénéfice.'],
+        away: ['Sachez ce qui s’est vendu en votre absence', 'Chaque vente est enregistrée avec l’heure, et le soir la fermeture de caisse montre s’il manque de l’argent.'],
         cash: ['Maîtrisez la caisse', 'Ouverture le matin, fermeture le soir, et vous voyez s’il manque de l’argent.'],
-        lowstock: ['Alerte avant la rupture', 'Vous rachetez au bon moment.'],
+        lowstock: ['Alerte avant la rupture', 'Vous voyez ce qui reste de chaque produit, et une alerte vous dit de racheter à temps.'],
         expiry: ['Alerte avant la péremption', 'Vous voyez les produits qui vont bientôt périmer.'],
         discount: ['Remises et promotions', 'Sur le ticket ou sur un produit.'],
         repairs: ['Le suivi des réparations', 'Numéro, état, et fiche de réparation imprimée.'],
         loyalty: ['Points de fidélité', 'Le client cumule des points et revient.'],
         search: ['Un produit trouvé en une seconde', 'Par nom, référence ou code-barres.']
       },
+
+      shotCap: 'Vraie capture de Doukkany',
+
+      trust: { dz: 'Logiciel algérien', offline: 'Marche sans internet', help: 'Aide sur WhatsApp' },
 
       deviceQ: 'Sur quel appareil voulez-vous travailler ?',
       devPc: 'Ordinateur', devPcD: 'Windows',
@@ -198,15 +230,19 @@
       appPc: 'le logiciel', appPhone: 'l’application',
       giftN: 'Cadeau {n} :', giftOne: 'Cadeau :',
       giftApp: 'une application téléphone compagnon',
-      giftCourse: 'une formation rapide gratuite',
-      giftD: 'Pour comprendre comment utiliser {app}',
+      giftCourse: 'des leçons vidéo gratuites', giftCourseN: '{n} leçons vidéo gratuites',
+      giftD: 'Pour apprendre {app} pas à pas',
 
-      priceQ: 'Prix de {app}',
-      once: 'Activation à vie, sans abonnement',
-      plan: { pc: 'Un PC', phone: 'Un téléphone Android' },
+      priceTop: 'L’offre adaptée à votre commerce',
+      priceQ: 'Tout ce qu’il faut pour gérer votre magasin',
+      version: { pc: 'Version PC', phone: 'Version téléphone' },
+      payOnce: 'Vous payez une seule fois',
+      once: 'Activation à vie pour un PC, sans abonnement',
+      oncePhone: 'Activation à vie pour un téléphone, sans abonnement',
+      includes: ['Gestion des ventes et du stock', 'Suivi des bénéfices et des dettes clients', 'Vente au code-barres et impression du ticket', 'Marche sans internet (internet une seule fois pour l’activation)'],
       waPlan: { pc: 'Un PC + l’application téléphone', phone: 'Un téléphone Android' },
-      buyOrTry: 'Voulez-vous acheter {app} maintenant, ou l’essayer {days} jours gratuitement avant de décider ?',
       tryBtn: 'Essayer {days} jours gratuitement',
+      tryNote: 'Sans rien payer, vous décidez après',
       buyBtn: 'Acheter maintenant',
 
       trialQ: 'Téléchargez Doukkany et essayez-le {days} jours gratuitement',
@@ -220,14 +256,22 @@
       buyWaText: 'Bonjour, je veux acheter Doukkany : {plan} à {price} DA. Mon commerce : {act}. Paiement : BaridiMob ou CCP.',
 
       payQ: 'Comment voulez-vous acheter ?',
-      payCodT: 'Livraison à domicile', payCodD: 'La clé USB Doukkany arrive chez vous, vous payez à la réception.',
-      payCodPrice: '{total} DA', payCodNote: 'Livraison à domicile incluse : {delivery} DA',
-      payWaT: 'WhatsApp', payWaD: 'Vous payez par BaridiMob ou CCP, le code arrive sur WhatsApp.',
-      payWaPrice: '{total} DA',
+      payCodT: 'Paiement à la livraison', payCodD: 'La clé USB Doukkany arrive chez vous, vous payez à la réception.',
+      payCodPrice: '{total} DA', payCodNote: 'Livraison à domicile incluse ({delivery} DA)',
+      payWaT: 'Payer maintenant par BaridiMob ou CCP', payWaD: 'Le code d’activation arrive sur WhatsApp. Sans clé ni livraison.',
+      payWaPrice: '{total} DA', payWaNote: 'Sans frais de livraison',
       paySafe: 'N’envoyez jamais votre code secret ni le code de votre carte. Nous ne les demandons jamais.',
       winQ: 'Votre PC a Windows 10 ou plus récent, 64 bits ?',
       win_yes: 'Oui', win_no: 'Non', win_unknown: 'Je ne sais pas',
       winUnknownOk: 'Pas grave : vous pouvez continuer, on vérifie avec vous au téléphone avant d’envoyer la clé.',
+      winHowT: 'Comment le savoir ? (1 minute)',
+      winHow: [
+        'Sur le PC, faites un clic droit sur le bouton Windows de la barre en bas.',
+        'Choisissez « Système ».',
+        'Regardez ces deux lignes :'
+      ],
+      winHowEx: 'Exemple',
+      winHowOk: 'Si vous voyez Windows 10 ou Windows 11 et 64 bits, le logiciel marche sur votre PC.',
       winNoText: 'Doukkany pour PC marche seulement sur Windows 10 ou plus récent, 64 bits. Prenez la formule téléphone, ou écrivez-nous pour trouver une solution.',
       toPhoneOffer: 'Voir la formule téléphone',
       errWin: 'Répondez à cette question : elle dit si le logiciel marchera sur votre PC.',

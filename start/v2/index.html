@@ -112,14 +112,6 @@
   .tile.dev .dic .ic { width: 38px; height: 38px; stroke-width: 1.7; }
   .tile.dev.wide { grid-column: 1 / -1; min-height: 110px; }
   .tile.dev.wide .dic .ic { width: 28px; height: 28px; }
-  /* Price screen: try / buy as two big boxes side by side (owner 2026-11-28) */
-  .tiles.intent { margin-top: 16px; }
-  .tile.go-try, .tile.go-buy { min-height: 136px; border-width: 2px; }
-  .tile.go-try { background: var(--green); border-color: var(--green); color: #fff; box-shadow: 0 8px 20px rgba(17,122,75,.25); }
-  .tile.go-try:hover { background: var(--deep); border-color: var(--deep); }
-  .tile.go-buy { color: var(--green); }
-  .tile.go-try .dic .ic, .tile.go-buy .dic .ic { width: 36px; height: 36px; }
-  .tile.go-try b, .tile.go-buy b { font-size: 1.12rem; }
   .tile small { color: var(--muted); font-weight: 600; font-size: .95rem; margin-top: -6px; }
 
   /* Problems: full-width rows, a round tick at the start (owner's picture, 2026-11-28) */
@@ -133,13 +125,25 @@
   .link.quiet { color: var(--muted); text-decoration: none; font-weight: 600; }
   .link.quiet:hover { color: var(--green); }
 
-  /* Benefits: a green tick, the title, one line (owner's picture, 2026-11-28) */
-  .gains { display: grid; gap: 14px; margin-top: 18px; }
-  .gains li { display: flex; gap: 12px; align-items: flex-start; }
+  /* Benefits: a green tick, the title, a real app screen (demo shop), one line (2026-11-29 review) */
+  .gains { display: grid; gap: 22px; margin-top: 18px; }
+  .gains li { display: grid; gap: 8px; }
+  .gains .g-head { display: flex; gap: 10px; align-items: flex-start; }
   .gains .ok { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #3FA35F; color: #fff; display: grid; place-items: center; margin-top: 2px; }
   .gains .ok .ic { width: 16px; height: 16px; stroke-width: 3; }
   .gains b { display: block; font-size: 1.12rem; }
   .gains p { color: var(--muted); }
+  .g-shot { margin: 0; padding: 10px 10px 6px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow); }
+  .g-shot img { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto; border-radius: 10px; background: #F3F6FB; }
+  .g-shot figcaption { margin-top: 6px; text-align: center; font-size: .8rem; font-weight: 600; color: var(--muted); }
+
+  /* Trust bar (2026-11-29 review): 3 true facts, price screen only (owner 2026-11-29) */
+  .trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 22px; padding: 12px 6px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); }
+  .trust li, .trust a { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; color: var(--ink); text-decoration: none; }
+  .trust .ic { width: 26px; height: 26px; color: var(--green); }
+  .trust a .ic { color: var(--wa); }
+  .trust .dz { display: grid; place-items: center; height: 26px; font-weight: 700; font-size: 1.05rem; color: var(--green); letter-spacing: .5px; }
+  .trust b { font-size: .82rem; line-height: 1.3; }
 
   /* Several answers (problems): a tick shows the pick */
   .choice .tick { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--line); display: grid; place-items: center; color: #fff; }
@@ -179,12 +183,22 @@
   /* Price */
   /* Price box: offer label, the price big, a line, then "lifetime" with a tick (owner: clearer price) */
   .price { margin-top: 20px; padding: 18px 16px 16px; background: #fff; border: 2px solid var(--green); border-radius: var(--r-md); box-shadow: var(--shadow); text-align: center; }
-  .price .pill { display: inline-block; padding: 3px 14px; border-radius: 999px; background: var(--mint); color: var(--deep); font-weight: 700; font-size: 1rem; }
   .price .amount { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; color: var(--deep); line-height: 1.1; white-space: nowrap; }
   .price .num { font-size: clamp(3rem, 15vw, 3.8rem); font-weight: 700; letter-spacing: -.5px; }
   .price .cur { font-size: clamp(1.5rem, 7vw, 1.9rem); font-weight: 700; color: var(--green); }
   .price .once { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--green); font-weight: 700; font-size: 1rem; }
-  .price .once .ic { width: 20px; height: 20px; stroke-width: 3; }
+  /* 2026-11-29 review: device icon, "PC version", the price, "you pay once" + the lifetime line */
+  .price .p-ic { display: block; color: var(--green); }
+  .price .p-ic .ic { width: 30px; height: 30px; }
+  .price .p-name { display: block; margin-top: 2px; font-size: 1.1rem; }
+  .price .once { flex-direction: column; gap: 0; }
+  .price .once b { color: var(--ink); font-size: 1.1rem; }
+  .price .once span { color: var(--muted); font-weight: 600; font-size: .92rem; }
+  .eyebrow { text-align: center; color: var(--muted); font-weight: 600; font-size: .95rem; margin-top: 4px; }
+  .incl { display: grid; gap: 8px; margin-top: 16px; }
+  .incl li { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; }
+  .incl .ic { width: 22px; height: 22px; color: #3FA35F; stroke-width: 2.6; margin-top: 2px; }
+  .try-note { text-align: center; color: var(--muted); font-weight: 600; font-size: .92rem; margin: -4px 0 4px; }
   /* The free video course, shown with the price as a gift (owner 2026-11-28) */
   .gift { display: flex; gap: 12px; align-items: flex-start; margin-top: 12px; padding: 14px; border-radius: var(--r-md); background: var(--mint-2); border: 1px dashed #9FD3B8; }
   .gift .ic { width: 28px; height: 28px; color: var(--green); flex: none; }
@@ -203,6 +217,16 @@
   .pay-t small { color: var(--muted); font-weight: 600; font-size: .93rem; line-height: 1.45; }
   .pay-p { margin-top: 4px; font-weight: 700; font-size: 1.08rem; color: var(--deep); }
   .pay-n { font-size: .85rem; font-weight: 600; color: var(--green); }
+  .pay-n.quiet { color: var(--muted); }
+  /* "How do I know my Windows?" (2026-11-29 review): steps + a drawn example (not a screenshot) */
+  .win-how { margin-top: 12px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--bg); }
+  .win-how summary { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; font-weight: 700; color: var(--green); }
+  .win-how .steps { margin-top: 8px; }
+  .win-ex { position: relative; margin-top: 10px; padding: 22px 12px 10px; background: #fff; border: 1px solid #C9D6CE; border-radius: 8px; font-family: "Segoe UI", system-ui, sans-serif; font-size: .88rem; display: grid; gap: 6px; text-align: left; }
+  .win-ex div { display: grid; gap: 0; }
+  .win-ex div span { color: #5F6B76; font-size: .8rem; }
+  .win-ex mark { background: #FFF1A8; padding: 0 3px; border-radius: 3px; white-space: nowrap; }
+  .win-ex .ex-tag { position: absolute; top: 4px; inset-inline-end: 8px; font-family: D, system-ui, sans-serif; font-size: .75rem; font-weight: 700; color: var(--muted); }
   .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .pill-btn { min-height: 48px; padding: 8px 18px; border-radius: 999px; border: 1.5px solid #C9D6CE; background: #fff; font-weight: 700; cursor: pointer; }
   .pill-btn[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
@@ -276,14 +300,11 @@
   <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-8.6-9A4.6 4.6 0 0 1 12 6.3 4.6 4.6 0 0 1 20.6 11C19 15.6 12 20 12 20z"/></symbol>
-  <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v10H4zM2 7h20v4H2zM12 7v14M12 7S10.5 3 8 3a2 2 0 0 0 0 4M12 7s1.5-4 4-4a2 2 0 0 1 0 4"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
-  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v.01M18 14.5v.01"/></symbol>
-  <symbol id="i-usb" viewBox="0 0 24 24"><rect x="7" y="9" width="10" height="13" rx="2"/><path d="M9 9V3h6v6M10.5 5.5h.01M13.5 5.5h.01"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></symbol>
   <symbol id="i-call" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
 </svg>
@@ -316,8 +337,9 @@
 
 <script src="../../js/offer.js?v=4"></script>
 <script src="../../js/tracking.js?v=5"></script>
-<script src="flow.js?v=5"></script>
-<script src="texts.js?v=17"></script>
-<script src="app.js?v=19"></script>
+<script src="../../js/lessons.js?v=1"></script>
+<script src="flow.js?v=6"></script>
+<script src="texts.js?v=18"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>

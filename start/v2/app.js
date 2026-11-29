@@ -160,16 +160,38 @@
     },
 
     benefits: function () {
-      return head(t.benefitsQ) + '<ul class="gains">' + F.benefits(state.activity, state.pains).map(function (b) {
-        var f = t.feat[b.feature];
-        return '<li><span class="ok">' + ic('i-check') + '</span><div><b>' + esc(f[0]) + '</b><p>' + esc(f[1]) + '</p></div></li>';
-      }).join('') + '</ul><div class="actions"><button type="button" class="btn main" data-act="go:device">' + esc(t.benefitsBtn) + '</button></div>';
+      return head(t.benefitsQ) + '<ul class="gains">' + F.benefits(state.activity, state.pains).map(benefitItem).join('') + '</ul>' +
+        '<div class="actions"><button type="button" class="btn main" data-act="go:device">' + esc(t.benefitsBtn) + '</button></div>';
     },
 
     device: function () {
       function tile(id, icons, title, sub, wide) {
         return '<button type="button" class="tile dev' + (wide ? ' wide' : '') + '" data-act="device:' + id + '" aria-pressed="' + (state.device === id) + '">' +
           '<span class="dic">' + icons + '</span><b>' + esc(title) + '</b>' + (sub ? '<small class="ltr">' + esc(sub) + '</small>' : '') + '</button>';
+  // Trust bar (2026-11-29 review): price screen only (owner 2026-11-29). Only true things: an Algerian
+  // program, selling works with no internet, help on WhatsApp. Never reviews or customer counts.
+  function trustBar() {
+    return '<ul class="trust">' +
+      '<li><span class="dz ltr">DZ</span><b>' + esc(t.trust.dz) + '</b></li>' +
+      '<li>' + ic('i-cloudoff') + '<b>' + esc(t.trust.offline) + '</b></li>' +
+      '<li><a data-act="help-wa" href="' + esc(waTo(t.helpText)) + '" target="_blank" rel="noopener">' + ic('i-wa', 'f') + '<b>' + esc(t.trust.help) + '</b></a></li></ul>';
+  }
+
+  // The video lessons (../../js/lessons.js): only their number, for the course gift. Without the
+  // list the page still works (the gift without its number). No video link on the benefits
+  // screen (owner 2026-11-29: removed).
+  var LESSONS = window.DK_LESSONS && Array.isArray(window.DK_LESSONS.videos) ? window.DK_LESSONS.videos : [];
+
+  // A benefit (2026-11-29 review: show the program, not only words): the tick and the title, the
+  // real app screen when there is one (F.SHOTS, demo shop), then one line.
+  function benefitItem(b) {
+    var f = t.feat[b.feature], shot = F.shotFor(b.feature);
+    return '<li><div class="g-head"><span class="ok">' + ic('i-check') + '</span><b>' + esc(f[0]) + '</b></div>' +
+      (shot ? '<figure class="g-shot"><img src="assets/feat-' + shot + '-' + lang + '.webp?v=1" alt="" width="480" height="550" loading="lazy" decoding="async">' + // the title is just above; 480x517-576 (space kept while it loads)
+        '<figcaption>' + esc(t.shotCap) + '</figcaption></figure>' : '') +
+      '<p>' + esc(f[1]) + '</p></li>';
+  }
+
       }
       return head(t.deviceQ) + '<div class="tiles">' +
         tile('pc', ic('i-pc'), t.devPc, t.devPcD) +
@@ -179,13 +201,15 @@
 
     price: function () {
       var app = appWord();
-      return head(fill(t.priceQ, { app: app })) +
-        priceBox() + gifts(app) +
-        '<p class="q2">' + esc(fill(t.buyOrTry, { app: app, days: days() })) + '</p>' +
-        // Two big boxes side by side (owner 2026-11-28): try (green) and buy (white).
-        '<div class="tiles intent">' +
-        '<button type="button" class="tile go-try" data-act="intent:trial"><span class="dic">' + ic('i-gift') + '</span><b>' + esc(fill(t.tryBtn, { days: days() })) + '</b></button>' +
-        '<button type="button" class="tile go-buy" data-act="intent:buy"><span class="dic">' + ic('i-cash') + '</span><b>' + esc(t.buyBtn) + '</b></button></div>';
+      return '<p class="eyebrow">' + esc(t.priceTop) + '</p>' + head(t.priceQ) +
+        priceBox() +
+        '<ul class="incl">' + t.includes.map(function (s) { return '<li>' + ic('i-check') + '<span>' + esc(s) + '</span></li>'; }).join('') + '</ul>' +
+        gifts(app) +
+        '<div class="actions">' +
+        '<button type="button" class="btn main" data-act="intent:trial">' + esc(fill(t.tryBtn, { days: days() })) + '</button>' +
+        '<p class="try-note">' + esc(t.tryNote) + '</p>' +
+        '<button type="button" class="btn soft" data-act="intent:buy">' + esc(t.buyBtn) + '</button></div>' +
+        trustBar();
     },
 
     trial: function () {
@@ -201,8 +225,10 @@
       var out = head(t.buyQ) + priceBox();
       if (ways.length > 1) {
         out += '<p class="q2 center">' + esc(t.payQ) + '</p><div class="opts">' +
-          payOpt('cod', 'i-usb', t.payCodT, t.payCodD, fill(t.payCodPrice, { total: numTxt(OFFER.orderTotal(plan(), 'cod')) }), fill(t.payCodNote, { delivery: numTxt(OFFER.deliveryFee) })) +
-          payOpt('wa', 'i-wa', t.payWaT, t.payWaD, fill(t.payWaPrice, { total: numTxt(price()) })) + '</div>';
+          // 2026-11-29 review: the choice is how to pay. "No delivery costs" stays a small grey
+          // line, not a green "save" badge: paying when the key arrives is what most shops trust.
+          payOpt('cod', 'i-truck', t.payCodT, t.payCodD, fill(t.payCodPrice, { total: numTxt(OFFER.orderTotal(plan(), 'cod')) }), fill(t.payCodNote, { delivery: numTxt(OFFER.deliveryFee) })) +
+          payOpt('wa', 'i-bolt', t.payWaT, t.payWaD, fill(t.payWaPrice, { total: numTxt(price()) }), t.payWaNote, true) + '</div>';
         if (buyer.pay === 'cod') return out + '<div id="cod-form">' + codForm() + '</div>';
         if (buyer.pay !== 'wa') return out;
       }
@@ -213,11 +239,13 @@
   // ---------------------------------------------------------------------------------
   // Buying: WhatsApp (pay first) and delivery (pay when the USB key arrives)
   // ---------------------------------------------------------------------------------
-  function payOpt(id, icon, title, desc, priceTxt, note) {
+  function payOpt(id, icon, title, desc, priceTxt, note, quietNote) {
     return '<button type="button" class="opt pay-opt" data-act="pay:' + id + '" aria-pressed="' + (buyer.pay === id) + '">' +
-      '<span class="tick">' + ic('i-check') + '</span><span class="pay-ic">' + ic(icon, id === 'wa' ? 'f' : '') + '</span>' +
+      '<span class="tick">' + ic('i-check') + '</span><span class="pay-ic">' + ic(icon) + '</span>' +
       '<span class="pay-t"><b>' + esc(title) + '</b><small>' + esc(desc) + '</small><span class="pay-p">' + esc(priceTxt) + '</span>' +
-      (note ? '<span class="pay-n">' + esc(note) + '</span>' : '') + '</span></button>';
+    // 2026-11-29 review: what the offer gives before the price, then the 2 buttons one under the
+    // other (was 2 boxes side by side, owner 2026-11-28): "try" big and green first, "buy" under it.
+      (note ? '<span class="pay-n' + (quietNote ? ' quiet' : '') + '">' + esc(note) + '</span>' : '') + '</span></button>';
   }
 
   // WhatsApp: the steps, the order message, a call button, then the download (to type the code).
@@ -304,7 +332,7 @@
         return '<button type="button" class="pill-btn" data-act="win:' + v + '" aria-pressed="' + (buyer.win === v) + '"' + (i === 0 ? ' id="win-first"' : '') + '>' + esc(t['win_' + v]) + '</button>';
       }).join('') + '</div>' +
       (winErr ? '<p class="err">' + esc(t.errWin) + '</p>' : '') +
-      (buyer.win === 'unknown' ? '<p class="small">' + esc(t.winUnknownOk) + '</p>' : '') + '</div>';
+      (buyer.win === 'unknown' ? '<p class="small">' + esc(t.winUnknownOk) + '</p>' : '') + winHow() + '</div>';
     if (buyer.win === 'no') {
       return win + '<p class="note warn">' + ic('i-warn') + '<span>' + esc(t.winNoText) + '</span></p>' +
         '<div class="actions"><button type="button" class="btn main" data-act="tophone">' + esc(t.toPhoneOffer) + '</button></div>';
@@ -330,6 +358,23 @@
     }
     // The commune box shows from the start (owner 2026-11-28), waiting for the wilaya.
     var communeWait = function (msg) {
+  // "How do I know?" (2026-11-29 review): 3 steps and an example of the 2 lines the PC shows
+  // (Settings > System > About, reached by a right click on the Windows button; same on Windows
+  // 10 and 11). Opens by itself on "I don't know". The example is drawn here, it is not a real
+  // screenshot of Windows. `winHowOpen`: null until the visitor opens or closes it by hand, then
+  // their choice is kept when the form is redrawn (set on the summary click only: a <details open>
+  // put in by innerHTML also fires 'toggle', which must not count as a choice).
+  var winHowOpen = null;
+  function winHow() {
+    var open = winHowOpen !== null ? winHowOpen : buyer.win === 'unknown';
+    return '<details class="win-how" id="win-how"' + (open ? ' open' : '') + '><summary>' + ic('i-help') + esc(t.winHowT) + '</summary>' +
+      '<ol class="steps">' + t.winHow.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+      '<div class="win-ex" dir="ltr" lang="fr"><span class="ex-tag" lang="' + lang + '">' + esc(t.winHowEx) + '</span>' +
+      '<div><span>Édition</span><b><mark>Windows 11</mark> Famille</b></div>' +
+      '<div><span>Type du système</span><b>Système d’exploitation <mark>64 bits</mark></b></div></div>' +
+      '<p class="small">' + esc(t.winHowOk) + '</p></details>';
+  }
+
       return field('b-commune', t.fCommune, '<select id="b-commune" disabled' + bad(msg, 'b-commune') + '><option>' + esc(t.fWilayaFirst) + '</option></select>', msg);
     };
     if (placesState !== 'ok') return field('b-wilaya', t.fWilaya, '<select id="b-wilaya" disabled><option>' + esc(t.fLoading) + '</option></select>') + communeWait(null);
@@ -483,12 +528,15 @@
       '<p class="center"><a class="link" data-act="help-wa" href="' + esc(waTo(fill(t.afterOrder, { ref: order.ref }))) + '" target="_blank" rel="noopener">' + esc(t.help) + '</a></p>';
   }
 
-  // The price box (price and buy screens): the offer on top, the price big, then "lifetime".
+  // The price box (price and buy screens), 2026-11-29 review: the device icon and "PC version" /
+  // "Phone version", the price big, then "you pay once" and "lifetime for one PC, no subscription".
   // The number and "DA" stay together on one line, in the reading order of the language.
   function priceBox() {
-    return '<div class="price"><span class="pill">' + esc(t.plan[plan()]) + '</span>' +
+    var p = plan();
+    return '<div class="price"><span class="p-ic">' + ic(p === 'phone' ? 'i-phone' : 'i-pc') + '</span>' +
+      '<b class="p-name">' + esc(t.version[p]) + '</b>' +
       '<div class="amount"><span class="num ltr">' + OFFER.format(price()) + '</span><span class="cur">' + esc(t.da) + '</span></div>' +
-      '<div class="once">' + ic('i-check') + '<span>' + esc(t.once) + '</span></div></div>';
+      '<div class="once"><b>' + esc(t.payOnce) + '</b><span>' + esc(p === 'phone' ? t.oncePhone : t.once) + '</span></div></div>';
   }
 
   // The offer's gifts (owner, 2026-11-28). Gift 1, the companion phone app, only with the PC
@@ -499,7 +547,9 @@
     // Owner 2026-11-29: the phone app gift has no line under it; the course says what it is for,
     // with "the program" (PC offer) or "the app" (phone offer).
     if (plan() === 'pc') list.push(['i-phone', t.giftApp, '']);
-    list.push(['i-play-c', t.giftCourse, fill(t.giftD, { app: app })]);
+    // The number of lessons only with the PC offer: the playlist is "Doukkany on PC" (js/lessons.js).
+    var course = plan() === 'pc' && LESSONS.length ? fill(t.giftCourseN, { n: LESSONS.length }) : t.giftCourse;
+    list.push(['i-play-c', course, fill(t.giftD, { app: app })]);
     return list.map(function (g, i) {
       var label = list.length > 1 ? fill(t.giftN, { n: i + 1 }) : t.giftOne;
       return '<div class="gift">' + ic(g[0]) + '<div><b>' + esc(label + ' ' + g[1]) + '</b>' + (g[2] ? '<p>' + esc(g[2]) + '</p>' : '') + '</div></div>';
@@ -758,3 +808,10 @@
   track('sales_funnel_viewed', {});
   go((location.hash || '').replace(/^#/, '') || 'merchant', true);
 })();
+  // The "how do I know my Windows?" box: the visitor's own open/close is kept across redraws.
+  // The click comes before the box changes, so the new state is the opposite of the current one.
+  view.addEventListener('click', function (e) {
+    var s = e.target.closest && e.target.closest('#win-how > summary');
+    if (s) winHowOpen = !s.parentNode.open;
+  });
+

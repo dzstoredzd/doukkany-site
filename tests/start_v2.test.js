@@ -30,17 +30,52 @@ test('the download link fits the device chosen and the device the visitor is on'
 
 test('benefits: one per picked problem, in the visitor\'s order; none picked = the shop type\'s best 3', () => {
   const b = F.benefits('grocery', ['profit', 'stockout']);
-  assert.deepEqual(b.map(x => x.feature), ['profit', 'stock']);
+  assert.deepEqual(b.map(x => x.feature), ['profit', 'lowstock']);
   assert.deepEqual(b.map(x => x.pain), ['profit', 'stockout']);
-  assert.deepEqual(F.benefits('grocery', ['away', 'zzz']).map(x => x.feature), ['cash']);
+  assert.deepEqual(F.benefits('grocery', ['away', 'zzz']).map(x => x.feature), ['away']);
   assert.deepEqual(F.benefits('grocery', []).map(x => x.feature), ['expiry', 'lowstock', 'barcode']);
   assert.deepEqual(F.benefits('nope', []).map(x => x.feature), ['barcode', 'credit', 'stock']);
-  assert.equal(F.benefits('grocery', F.PAINS.map(p => p.id)).length, 6);
 });
 
-test('the owner\'s 6 problems, for every shop type; "away" never promises remote watching', () => {
-  assert.deepEqual(F.painsFor().map(p => p.id), ['profit', 'stockout', 'credit', 'slow', 'bestsellers', 'away']);
-  assert.equal(F.PAINS.find(p => p.id === 'away').fix, 'cash');
+test('"organise my shop" is a wish, not a problem: it adds the shop type\'s best 3 not shown yet', () => {
+  assert.equal(F.PAINS.find(p => p.id === 'organize').fix, null);
+  assert.deepEqual(F.benefits('grocery', ['organize']).map(x => x.feature), ['expiry', 'lowstock', 'barcode']);
+  assert.deepEqual(F.benefits('grocery', ['organize']).map(x => x.pain), [null, null, null]);
+  assert.deepEqual(F.benefits('grocery', ['stockout', 'organize']).map(x => x.feature), ['lowstock', 'expiry', 'barcode', 'credit']);
+  // Everything picked: the 6 fixes, then the one grocery feature not shown yet; never twice.
+  const all = F.benefits('grocery', F.PAINS.map(p => p.id)).map(x => x.feature);
+  assert.deepEqual(all, ['profit', 'lowstock', 'credit', 'barcode', 'topprofit', 'away', 'expiry']);
+  assert.equal(new Set(all).size, all.length);
+  // Never the same thing twice: the low stock alert already says "stock", "away" already
+  // shows the cash drawer (same words, same picture).
+  assert.deepEqual(F.benefits('clothes', ['stockout', 'organize']).map(x => x.feature), ['lowstock', 'profit', 'barcode', 'discount']);
+  assert.deepEqual(F.benefits('bakery', ['away', 'organize']).map(x => x.feature), ['away', 'expiry', 'credit', 'profit']);
+});
+
+test('the problems in the merchant\'s words (2026-11-29 review); "away" never promises remote watching', () => {
+  assert.deepEqual(F.painsFor().map(p => p.id), ['profit', 'stockout', 'credit', 'slow', 'topprofit', 'away', 'organize']);
+  assert.equal(F.PAINS.find(p => p.id === 'stockout').fix, 'lowstock');
+  assert.equal(F.PAINS.find(p => p.id === 'topprofit').fix, 'topprofit');
+  assert.equal(F.PAINS.find(p => p.id === 'away').fix, 'away');
+  // The old id is gone: an old saved answer is dropped, not shown as a blank row.
+  assert.deepEqual(F.clean({ pains: ['bestsellers', 'credit'] }).pains, ['credit']);
+  for (const l of ['ar', 'fr']) {
+    const away = (T[l].feat.away.join(' ') + ' ' + T[l].pain.away).toLowerCase();
+    ['بعيد', 'من دارك', 'distance', 'de chez vous'].forEach(w => assert.ok(!away.includes(w), l + ' away: ' + w));
+  }
+});
+
+test('benefits show only real app screens, and each one exists in both languages', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  Object.keys(F.SHOTS).forEach(f => {
+    for (const l of ['ar', 'fr']) {
+      const file = path.join(__dirname, '../start/v2/assets/feat-' + F.SHOTS[f] + '-' + l + '.webp');
+      assert.ok(fs.existsSync(file), 'missing ' + file);
+      assert.ok(fs.statSync(file).size < 45000, 'too heavy for a phone: ' + file);
+    }
+  });
+  assert.equal(F.shotFor('topprofit'), null); // no real screen of that report yet: words only
+  assert.equal(F.shotFor('nope'), null);
 });
 
 test('a screen without its answers falls back to the right question', () => {
@@ -80,11 +115,12 @@ test('Arabic and French have the same words, and every shop type, problem and be
     F.ACTIVITIES.forEach(a => assert.ok(T[l].act[a.id], l + ' act ' + a.id));
     F.PAINS.forEach(p => assert.ok(T[l].pain[p.id], l + ' pain ' + p.id));
     F.ACTIVITIES.forEach(a => a.features.forEach(f => assert.ok(T[l].feat[f], l + ' feat ' + f)));
-    F.PAINS.forEach(p => assert.ok(T[l].feat[p.fix], l + ' fix ' + p.fix));
+    F.PAINS.forEach(p => assert.ok(p.fix === null || T[l].feat[p.fix], l + ' fix ' + p.fix));
     assert.equal(T[l].buySteps.length, 3);
     // The WhatsApp order must say the PC offer includes the phone app (licence kind pc_phone).
-    assert.ok(T[l].waPlan.phone && T[l].waPlan.pc !== T[l].plan.pc, l + ' waPlan');
+    assert.ok(T[l].waPlan.phone && /الهاتف|téléphone/.test(T[l].waPlan.pc), l + ' waPlan');
     assert.ok(T[l].giftN.includes('{n}') && T[l].giftOne && T[l].giftApp && T[l].giftCourse, l + ' gifts');
+    assert.ok(T[l].giftCourseN.includes('{n}'), l + ' course count');
     F.MERCHANT.forEach(m => assert.ok(T[l]['merchant' + m[0].toUpperCase() + m.slice(1)], l + ' merchant ' + m));
   }
 });
@@ -119,6 +155,26 @@ test('buy words exist in both languages', () => {
     ['payQ', 'payCodT', 'payWaT', 'codBtn', 'codDoneT', 'codWaText', 'afterOrder', 'errWilaya', 'errCommune'].forEach(k => assert.ok(T[l][k], l + ' ' + k));
     assert.ok(T[l].codBtn.includes('{total}') && T[l].payCodNote.includes('{delivery}'), l + ' prices');
     ['name', 'phone', 'wilaya', 'commune'].forEach(k => assert.ok(T[l].fieldName[k], l + ' field ' + k));
+  }
+});
+
+test('price screen (2026-11-29 review): what the offer gives, "you pay once", try first then buy', () => {
+  for (const l of ['ar', 'fr']) {
+    ['priceTop', 'priceQ', 'payOnce', 'once', 'oncePhone', 'tryBtn', 'tryNote', 'buyBtn'].forEach(k => assert.ok(T[l][k], l + ' ' + k));
+    assert.ok(T[l].version.pc && T[l].version.phone, l + ' version');
+    assert.equal(T[l].includes.length, 4);
+    // The app prints a receipt (ticket), never a formal invoice: never promise "invoices".
+    assert.ok(!/فاتور|factur/i.test(T[l].includes.join(' ')), l + ' no invoices');
+    assert.equal(T[l].buyOrTry, undefined);
+  }
+});
+
+test('trust bar and Windows check: only true facts, no made-up reviews', () => {
+  for (const l of ['ar', 'fr']) {
+    assert.deepEqual(Object.keys(T[l].trust).sort(), ['dz', 'help', 'offline']);
+    assert.equal(T[l].winHow.length, 3);
+    ['winHowT', 'winHowEx', 'winHowOk', 'payWaNote'].forEach(k => assert.ok(T[l][k], l + ' ' + k));
+    assert.ok(T[l].winHowOk.includes('64'), l + ' 64-bit');
   }
 });
 
