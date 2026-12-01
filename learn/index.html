@@ -61,6 +61,13 @@
   .yt-all .ic { color: #E62117; width: 22px; height: 22px; }
   .yt-all:hover { text-decoration: underline; }
 
+  /* PC / phone switch: two lists (js/lessons.js `videos` and `phone`). */
+  .dev { display: flex; gap: 4px; padding: 4px; margin: 12px 0 4px; background: #fff; border: 1px solid var(--line); border-radius: 999px; width: fit-content; max-width: 100%; }
+  .dev button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 18px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font-weight: 700; font-size: 1rem; color: var(--muted); }
+  .dev button .ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .dev button[aria-pressed="true"] { background: var(--green); color: #fff; }
+  .dev button:not([aria-pressed="true"]):hover { color: var(--ink); background: var(--mint-2); }
+
   /* The 25 lessons. Phone: a list. Wider screens: a grid of cards. */
   .lessons { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
   .lesson { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 64px; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); transition: transform .15s; }
@@ -139,6 +146,8 @@
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-pc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
 </svg>
 
 <a class="skip" href="#lessons" data-t="skip">انتقل إلى الدروس</a>
@@ -161,6 +170,10 @@
   <div class="head">
     <h1 data-t="h1">تعلّم دكّاني</h1>
     <p class="sub" data-t="sub">25 فيديو قصير، دقيقة لكل واحد. ابدأ من الأول.</p>
+    <div class="dev" id="dev" role="group" aria-label="اختر جهازك" data-t-aria="devLabel" hidden>
+      <button type="button" data-dev="pc" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-pc"/></svg><span data-t="devPc">على الحاسوب</span></button>
+      <button type="button" data-dev="phone" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span data-t="devPhone">على الهاتف</span></button>
+    </div>
     <a class="yt-all" id="yt-all" href="https://www.youtube.com/playlist?list=PLATmdIDov8C4" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-yt"/></svg><span data-t="ytAll">شاهدها على YouTube</span></a>
   </div>
 
@@ -196,7 +209,7 @@
   <div class="frame" id="player-frame"></div>
 </dialog>
 
-<script src="../js/lessons.js"></script>
+<script src="../js/lessons.js?v=2"></script>
 <script src="../js/tracking.js?v=5"></script>
 <script>
 (function () {
@@ -206,6 +219,7 @@
       title: 'دروس دكّاني · Doukkany', skip: 'انتقل إلى الدروس', home: 'دكّاني: صفحة التحميل',
       h1: 'تعلّم دكّاني', sub: '25 فيديو قصير، دقيقة لكل واحد. ابدأ من الأول.',
       ytAll: 'شاهدها على YouTube', openYt: 'فتح على YouTube', close: 'إغلاق',
+      devLabel: 'اختر جهازك', devPc: 'على الحاسوب', devPhone: 'على الهاتف',
       helpTitle: 'ما لقيتش جوابك؟', helpText: 'كلّمنا ونعاونوك.', waBtn: 'واتساب',
       waMessage: 'السلام عليكم، عندي سؤال على دكّاني.',
       dlLink: 'تحميل دكّاني', pricesLink: 'الأسعار', privacyLink: 'سياسة الخصوصية', terms: 'شروط الاستخدام'
@@ -214,6 +228,7 @@
       title: 'Apprendre Doukkany', skip: 'Aller aux leçons', home: 'Doukkany : page de téléchargement',
       h1: 'Apprendre Doukkany', sub: '25 vidéos courtes, une minute chacune. Commencez par la première.',
       ytAll: 'Voir sur YouTube', openYt: 'Ouvrir sur YouTube', close: 'Fermer',
+      devLabel: 'Choisissez votre appareil', devPc: 'Sur PC', devPhone: 'Sur téléphone',
       helpTitle: 'Pas trouvé votre réponse ?', helpText: 'Contactez-nous, on vous aide.', waBtn: 'WhatsApp',
       waMessage: 'Bonjour, j’ai une question sur Doukkany.',
       dlLink: 'Télécharger Doukkany', pricesLink: 'Tarifs', privacyLink: 'Confidentialité', terms: 'Conditions d’utilisation'
@@ -222,15 +237,25 @@
       title: 'Learn Doukkany', skip: 'Skip to the lessons', home: 'Doukkany: download page',
       h1: 'Learn Doukkany', sub: '25 short videos, one minute each. Start with the first one.',
       ytAll: 'Watch on YouTube', openYt: 'Open on YouTube', close: 'Close',
+      devLabel: 'Choose your device', devPc: 'On PC', devPhone: 'On the phone',
       helpTitle: 'Didn’t find your answer?', helpText: 'Contact us and we will help.', waBtn: 'WhatsApp',
       waMessage: 'Hello, I have a question about Doukkany.',
       dlLink: 'Download Doukkany', pricesLink: 'Prices', privacyLink: 'Privacy', terms: 'Terms'
     }
   };
 
-  // The 25 lessons come from ../js/lessons.js (one list for every page).
-  var PLAYLIST_ID = window.DK_LESSONS.playlistId;
-  var VIDEOS = window.DK_LESSONS.videos;
+  // The lessons come from ../js/lessons.js: `videos` = PC playlist, `phone` = phone playlist.
+  // The PC / phone switch picks one list; the rest of the page stays the same.
+  var SETS = {
+    pc: { playlistId: window.DK_LESSONS.playlistId, videos: window.DK_LESSONS.videos },
+    phone: window.DK_LESSONS.phone || { playlistId: '', videos: [] }
+  };
+  // The phone list shows only once every video has its YouTube id.
+  var PHONE_READY = !!SETS.phone.playlistId && SETS.phone.videos.length > 0 &&
+    SETS.phone.videos.every(function (v) { return !!v[0]; });
+  var device = 'pc';
+  var PLAYLIST_ID = SETS.pc.playlistId;
+  var VIDEOS = SETS.pc.videos;
   // Same support number as the app (kSupportPhone in support_center.dart).
   var WA_NUMBER = '213775452101';
 
@@ -249,6 +274,28 @@
     var u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#' + id); s.appendChild(u);
     return s;
   }
+  // ---- PC / phone: ?device=pc|phone, else the saved choice, else this device. ----
+  function pickDevice() {
+    if (!PHONE_READY) return 'pc';
+    var asked = params.get('device');
+    if (asked === 'pc' || asked === 'phone') return asked;
+    try { var saved = localStorage.getItem('doukkany-learn-device'); if (saved === 'pc' || saved === 'phone') return saved; } catch (e) {}
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ? 'phone' : 'pc';
+  }
+  function setDevice(next, save) {
+    device = next;
+    PLAYLIST_ID = SETS[device].playlistId;
+    VIDEOS = SETS[device].videos;
+    document.querySelectorAll('.dev button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-dev') === device));
+    });
+    var pl = 'https://www.youtube.com/playlist?list=' + PLAYLIST_ID;
+    $('yt-all').href = pl;
+    $('player-yt').href = pl;
+    if (save) { try { localStorage.setItem('doukkany-learn-device', device); } catch (e) {} }
+    render();
+  }
+
   function mmss(sec) { return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
   function videoUrl(i) { return 'https://www.youtube.com/watch?v=' + VIDEOS[i][0] + '&list=' + PLAYLIST_ID + '&index=' + (i + 1); }
   function title(i) { return VIDEOS[i][{ ar: 1, fr: 2, en: 3 }[lang]]; }
@@ -314,7 +361,7 @@
     var a = e.target.closest && e.target.closest('a[data-v]');
     if (!a) return;
     var i = +a.getAttribute('data-v');
-    track('tutorial_clicked', { tutorial_id: VIDEOS[i][0], tutorial_category: VIDEOS[i][5], tutorial_position: i + 1 });
+    track('tutorial_clicked', { tutorial_id: VIDEOS[i][0], tutorial_category: VIDEOS[i][5], tutorial_position: i + 1, platform: device });
     if (!canDialog || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     $('player-title').textContent = (i + 1) + '. ' + title(i);
@@ -331,13 +378,24 @@
   player.addEventListener('click', function (e) { if (e.target === player) player.close(); });
   player.addEventListener('close', function () { $('player-frame').textContent = ''; });
   $('yt-all').addEventListener('click', function () {
-    track('tutorial_clicked', { tutorial_id: 'playlist', tutorial_category: 'playlist' });
+    track('tutorial_clicked', { tutorial_id: 'playlist', tutorial_category: 'playlist', platform: device });
   });
   $('wa-btn').addEventListener('click', function () {
     track('whatsapp_support_clicked', { link_type: 'whatsapp', method: 'learn' });
   });
 
+  document.querySelectorAll('.dev button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var next = b.getAttribute('data-dev');
+      if (next !== device) setDevice(next, true);
+    });
+  });
+  $('dev').hidden = !PHONE_READY;
+  device = pickDevice();
+  PLAYLIST_ID = SETS[device].playlistId;
+  VIDEOS = SETS[device].videos;
   setLang(pickLang());
+  setDevice(device, false);
 })();
 </script>
 </body>
