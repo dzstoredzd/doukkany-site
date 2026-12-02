@@ -41,6 +41,26 @@
     deliveryFee: 1500,
     usbPlans: ['pc', 'shop'],
 
+    // Limited offers, each on its own landing page only. They never change the normal prices
+    // above (/start/ and /download/ keep showing those).
+    // `ends` = the first moment the offer is over (Algeria time, UTC+1).
+    // MUST MATCH `SERVER_PROMOS` in doukkany/doukkany_backend/supabase/functions/site-order/
+    // handler.mjs (the server checks the order total and the end itself).
+    promos: {
+      // Owner, 2026-12-02: end-of-year offer, phone app alone 5 000 DA, sold on its own page
+      // /phone-offer-2026/. Same licence as the normal phone offer (code kind `phone`).
+      // Paid at delivery, free delivery: the activation code is delivered (site-order offer
+      // 'phone', devices 'phone').
+      phone2026: { plan: 'phone', code: 'phone', price: 5000, was: 9000, delivery: 0, ends: '2027-01-01T00:00:00+01:00' }
+    },
+    // The promo if it is still on at `now` (a Date), else null.
+    promoLive: function (id, now) {
+      var p = OFFER.promos[id];
+      if (!p) return null;
+      var t = (now || new Date()).getTime();
+      return t < Date.parse(p.ends) ? p : null;
+    },
+
     // What the shop pays for an offer: `pay` = 'prepaid' (BaridiMob / CCP first) or 'cod'
     // (at delivery, with the USB key and its delivery).
     orderTotal: function (type, pay) {

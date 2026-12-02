@@ -72,6 +72,20 @@ test('buying a PC offer: + 1 500 DA home delivery of the USB key at delivery, no
   assert.equal(OFFER.orderTotal('nope', 'cod'), 0);
 });
 
+test('end-of-year phone offer 2026: 5 000 DA until 31 Dec, normal prices untouched (owner 2026-12-02)', () => {
+  const p = OFFER.promos.phone2026;
+  assert.equal(p.price, 5000);
+  assert.equal(p.was, OFFER.plans.phone.price, 'the crossed price is the normal phone price');
+  assert.equal(p.plan, 'phone');
+  assert.equal(p.code, OFFER.plans.phone.code, 'same licence code kind as the normal phone offer');
+  assert.equal(OFFER.plans.phone.price, 9000, 'the normal phone price does not change');
+  assert.ok(OFFER.promoLive('phone2026', new Date('2026-12-02T12:00:00+01:00')));
+  assert.ok(OFFER.promoLive('phone2026', new Date('2026-12-31T23:59:59+01:00')), 'last second of 31 Dec, Algeria time');
+  assert.equal(OFFER.promoLive('phone2026', new Date('2027-01-01T00:00:00+01:00')), null);
+  assert.equal(OFFER.promoLive('phone2026', new Date('2026-12-31T23:30:00Z')), null, '23:30 UTC is already 1 Jan in Algeria');
+  assert.equal(OFFER.promoLive('nope', new Date()), null);
+});
+
 test('format writes thousands with a no-break space', () => {
   assert.equal(OFFER.format(14000), '14 000');
   assert.equal(OFFER.format(9000), '9 000');
