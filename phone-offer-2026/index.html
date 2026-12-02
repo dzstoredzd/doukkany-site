@@ -416,10 +416,12 @@
   var ORDER_URL = 'https://clseghjxpmlutwrrvmrf.supabase.co/functions/v1/site-order';
   var ORDER_LIVE = location.hostname === 'yousoft.site';
   var FV = 'phone_offer_2026';
-  // QR activation (scan the QR on the licence document) is built in the app but NOT released on
-  // Google Play yet (Play = 1.11.0 build 15, 2026-12-02). Keep false until a Play release has it:
-  // then the page says "scan the QR"; until then "type the code" (the code is on the document).
-  var QR_ACTIVATION = false;
+  // QR activation (scan the QR on the licence document). true = the page says "scan the QR";
+  // false = "type the code" (the code is on the document). Turned on by the owner on 2026-12-03
+  // ("apply qr code changes now") while release 1.12.0 (build 16, with QR activation) was being
+  // prepared; Play had 1.11.0 (15), which cannot scan. The owner chose to push it live at once
+  // ("Push it now"), knowing that buyers on 1.11.0 cannot scan until 1.12.0 reaches them.
+  var QR_ACTIVATION = true;
   function pick(v) { return v && typeof v === 'object' && !Array.isArray(v) && 'code' in v ? (QR_ACTIVATION ? v.qr : v.code) : v; }
   var PROMO = OFFER.promos.phone2026;
   var ACTS = ['grocery', 'clothes', 'phones', 'cosmetics', 'autoparts', 'bakery', 'services', 'other']; // same ids as /start/v2/
