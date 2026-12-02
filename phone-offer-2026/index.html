@@ -321,7 +321,8 @@
           </div>
           <div class="field" data-f="activity">
             <label for="f-activity" data-t="fActivity"></label>
-            <select id="f-activity"></select>
+            <input id="f-activity" type="text" maxlength="100" autocomplete="off" enterkeyhint="next" list="f-activity-list">
+            <datalist id="f-activity-list"></datalist>
             <p class="err" id="f-activity-err" hidden></p>
           </div>
           <div class="field" data-f="phone">
@@ -424,7 +425,8 @@
   var QR_ACTIVATION = true;
   function pick(v) { return v && typeof v === 'object' && !Array.isArray(v) && 'code' in v ? (QR_ACTIVATION ? v.qr : v.code) : v; }
   var PROMO = OFFER.promos.phone2026;
-  var ACTS = ['grocery', 'clothes', 'phones', 'cosmetics', 'autoparts', 'bakery', 'services', 'other']; // same ids as /start/v2/
+  // Activity: free text (owner, 2026-12-03); these are only suggestions under the box.
+  var ACTS = ['grocery', 'clothes', 'phones', 'cosmetics', 'autoparts', 'bakery', 'services'];
 
   var TEXT = {
     ar: {
@@ -479,12 +481,12 @@
       formSub: 'عمّر المعلومات ونعيطولك نأكدو الطلب.',
       sumName: 'دكّاني للهاتف، مدى الحياة', sumFree: 'التوصيل مجاني',
       fName: 'الاسم', fNamePh: 'مثلا: محمد',
-      fActivity: 'نوع النشاط', fChoose: 'اختار…',
+      fActivity: 'نوع النشاط', fActivityPh: 'مثلا: مواد غذائية / محل هواتف وتصليح', fActivityTip: 'مثلا: مواد غذائية / محل هواتف وتصليح / ملابس وأحذية / مخبزة / قطع الغيار…', fChoose: 'اختار…',
       act: { grocery: 'مواد غذائية', clothes: 'ملابس وأحذية', phones: 'هواتف وإكسسوارات', cosmetics: 'مواد التجميل', autoparts: 'قطع الغيار', bakery: 'مخبزة', services: 'خدمات', other: 'نشاط آخر' },
       fPhone: 'رقم الهاتف',
       fWilaya: 'الولاية', fCommune: 'البلدية', fLoading: 'راهي تحمّل…', fWilayaFirst: 'اختار الولاية قبل',
       fOtherCommune: 'بلديتي ماهيش في القائمة', fOtherPh: 'اكتب اسم البلدية',
-      errName: 'اكتب الاسم.', errActivity: 'اختار نوع النشاط.', errPhone: 'اكتب رقم الهاتف باش نعيطولك.',
+      errName: 'اكتب الاسم.', errActivity: 'اكتب نوع النشاط.', errPhone: 'اكتب رقم الهاتف باش نعيطولك.',
       errPhoneBad: 'الرقم لازم يبدا بـ 05، 06 ولا 07 وفيه 10 أرقام.', errWilaya: 'اختار الولاية.', errCommune: 'اختار البلدية.',
       sendBtn: 'أكّد الطلب · {now} دج', sending: 'راه يتبعث…',
       reassure: 'ما تخلّص والو دركا. تخلّص كي توصلك وثيقة الرخصة.',
@@ -563,12 +565,12 @@
       formSub: 'Remplissez vos informations, nous vous appelons pour confirmer.',
       sumName: 'Doukkany téléphone, à vie', sumFree: 'Livraison gratuite',
       fName: 'Nom', fNamePh: 'ex. : Mohamed',
-      fActivity: 'Type d’activité', fChoose: 'Choisir…',
+      fActivity: 'Type d’activité', fActivityPh: 'ex. : alimentation / téléphonie', fActivityTip: 'ex. : alimentation / téléphones et réparation / vêtements / boulangerie / pièces détachées…', fChoose: 'Choisir…',
       act: { grocery: 'Alimentation', clothes: 'Vêtements et chaussures', phones: 'Téléphones et accessoires', cosmetics: 'Cosmétiques', autoparts: 'Pièces détachées', bakery: 'Boulangerie', services: 'Services', other: 'Autre commerce' },
       fPhone: 'Numéro de téléphone',
       fWilaya: 'Wilaya', fCommune: 'Commune', fLoading: 'Chargement…', fWilayaFirst: 'Choisissez d’abord la wilaya',
       fOtherCommune: 'Ma commune n’est pas dans la liste', fOtherPh: 'Écrivez la commune',
-      errName: 'Écrivez votre nom.', errActivity: 'Choisissez votre activité.', errPhone: 'Écrivez votre numéro pour que nous puissions vous appeler.',
+      errName: 'Écrivez votre nom.', errActivity: 'Écrivez votre activité.', errPhone: 'Écrivez votre numéro pour que nous puissions vous appeler.',
       errPhoneBad: 'Le numéro doit commencer par 05, 06 ou 07 et avoir 10 chiffres.', errWilaya: 'Choisissez la wilaya.', errCommune: 'Choisissez la commune.',
       sendBtn: 'Confirmer la commande · {now} DA', sending: 'Envoi…',
       reassure: 'Rien à payer maintenant. Vous payez à la réception du document de licence.',
@@ -677,7 +679,7 @@
     function txt(v, n) { return typeof v === 'string' ? v.replace(/[\u0000-\u001F<>]/g, ' ').slice(0, n) : ''; }
     var uuid = /^[0-9a-f-]{36}$/;
     return {
-      name: txt(raw.name, 60), activity: ACTS.indexOf(raw.activity) !== -1 ? raw.activity : '', phone: txt(raw.phone, 20),
+      name: txt(raw.name, 60), activity: txt(raw.activity, 100), phone: txt(raw.phone, 20),
       wilaya: (raw.wilaya | 0) >= 1 && (raw.wilaya | 0) <= 99 ? raw.wilaya | 0 : 0, wilayaTxt: txt(raw.wilayaTxt, 60),
       commune: txt(raw.commune, 60), communeOther: txt(raw.communeOther, 60),
       requestId: typeof raw.requestId === 'string' && uuid.test(raw.requestId) ? raw.requestId : '',
@@ -699,12 +701,15 @@
     for (var i = 0; i < w[3].length; i++) if (w[3][i][0] === buyer.commune) return w[3][i][1] + (w[3][i][1] !== w[3][i][0] ? ' (' + w[3][i][0] + ')' : '');
     return '';
   }
+  // The activity as typed, cleaned like the server does (site-order: 2-100 characters, no
+  // control or markup characters).
+  function activityText() { return buyer.activity.replace(/[\u0000-\u001F\u007F<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100); }
   function phoneOk(p) { return /^(?:\+213|00213|0)[5-7]\d{8}$/.test(String(p || '').replace(/[\s.\-()]/g, '')); }
   // Same rules as the server (site-order): name 3+ letters, Algerian mobile, wilaya and commune.
   function problems() {
     var out = [];
     if (buyer.name.trim().length < 3) out.push(['name', t.errName]);
-    if (!buyer.activity) out.push(['activity', t.errActivity]);
+    if (activityText().length < 2) out.push(['activity', t.errActivity]);
     if (!phoneOk(buyer.phone)) out.push(['phone', buyer.phone.trim() ? t.errPhoneBad : t.errPhone]);
     if (!wilayaText()) out.push(['wilaya', t.errWilaya]);
     if (!communeText()) out.push(['commune', t.errCommune]);
@@ -768,9 +773,10 @@
     $('f-name').value = buyer.name;
     $('f-name').placeholder = t.fNamePh;
     $('f-phone').value = buyer.phone;
-    $('f-activity').innerHTML = '<option value="">' + esc(t.fChoose) + '</option>' + ACTS.map(function (a) {
-      return '<option value="' + a + '"' + (a === buyer.activity ? ' selected' : '') + '>' + esc(t.act[a]) + '</option>';
-    }).join('');
+    $('f-activity').value = buyer.activity;
+    $('f-activity').placeholder = t.fActivityPh;
+    $('f-activity').title = t.fActivityTip; // shown on hover with a mouse
+    $('f-activity-list').innerHTML = ACTS.map(function (a) { return '<option value="' + esc(t.act[a]) + '"></option>'; }).join('');
     drawSend();
     drawPlaces();
   }
@@ -787,7 +793,7 @@
     }
   }
   function waOrderText() {
-    return fill(plain(t.waOrder), { name: buyer.name.trim(), act: t.act[buyer.activity] || '', phone: buyer.phone.trim(), wilaya: wilayaText(), commune: communeText() });
+    return fill(plain(t.waOrder), { name: buyer.name.trim(), act: activityText(), phone: buyer.phone.trim(), wilaya: wilayaText(), commune: communeText() });
   }
 
   // ---- Sending the order: the Doukkany server (Edge Function site-order) adds it to the Admin
@@ -857,7 +863,7 @@
     var trap = $('f-website');
     var body = {
       request_id: buyer.requestId, name: buyer.name.trim(), phone: buyer.phone.trim(),
-      shop_type: TEXT.ar.act[buyer.activity], // the CRM reads Arabic
+      shop_type: activityText(), // as the buyer typed it (owner 2026-12-03: free text)
       offer: 'phone', devices: 'phone', pay: 'cod', total_dzd: total(),
       wilaya: wilayaText(), commune: communeText(), language: lang, website: trap ? trap.value : ''
     };
@@ -993,10 +999,8 @@
   });
   $('f-name').addEventListener('input', function (e) { buyer.name = e.target.value; edited(); if (tried) showErrors(); });
   $('f-phone').addEventListener('input', function (e) { buyer.phone = e.target.value; edited(); if (tried) showErrors(); });
-  $('f-activity').addEventListener('change', function (e) {
-    buyer.activity = e.target.value; edited(); if (tried) showErrors();
-    if (buyer.activity) track('activity_selected', { activity: buyer.activity });
-  });
+  // Free text: never sent to Google Tag Manager or Meta (only to our own server with the order).
+  $('f-activity').addEventListener('input', function (e) { buyer.activity = e.target.value; edited(); if (tried) showErrors(); });
   $('f-wilaya').addEventListener('change', function (e) { buyer.wilaya = +e.target.value || 0; buyer.commune = ''; buyer.communeOther = ''; edited(); drawPlaces(); });
   $('f-commune').addEventListener('change', function (e) {
     buyer.commune = e.target.value; edited(); drawPlaces();
