@@ -169,6 +169,10 @@
   .done .big { font-size: 1.4rem; font-weight: 700; }
   .done .ref { margin-top: 8px; font-weight: 700; font-size: 1.1rem; }
   .done p { margin-top: 8px; color: var(--muted); font-weight: 600; }
+  /* WhatsApp green, darker so white text stays readable (owner 2026-12-04) */
+  .done .btn.wa { margin-top: 18px; background: #128C4B; color: #fff; box-shadow: 0 8px 20px rgba(18,140,75,.28); }
+  .done .btn.wa:hover { background: #0E6E3B; }
+  .done .wa-note { margin-top: 8px; font-size: .92rem; }
 
   /* Trust bar */
   .trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 22px; padding: 12px 6px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-md); }
@@ -353,7 +357,8 @@
         <p class="big" data-t="doneT"></p>
         <p class="ref ltr" id="done-ref"></p>
         <p id="done-d"></p>
-        <a class="try" id="try2" href="#" target="_blank" rel="noopener"><svg class="ic f" aria-hidden="true"><use href="#i-play"/></svg><span data-t="doneTry"></span></a>
+        <a class="btn wa" id="done-wa" href="#" target="_blank" rel="noopener"><svg class="ic f" aria-hidden="true"><use href="#i-wa"/></svg><span data-t="doneWa"></span></a>
+        <p class="wa-note" data-t="doneWaNote"></p>
       </div>
     </section>
 
@@ -494,7 +499,9 @@
       sendFailWa: 'ابعثو في واتساب',
       doneT: 'طلبك وصلنا ✅',
       doneD: 'نعيطولك على {phone} باش نأكدو الطلب. من بعد توصلك وثيقة الرخصة لعندك، وتخلّص {now} دج كي توصلك.',
-      doneTry: 'حمّل دكّاني من Google Play وجرّبو حتى توصلك الرخصة',
+      doneWa: 'أكّد الطلب في واتساب دركا',
+      doneWaNote: 'هذا يعاونا نوصلولك الطلب بالخف.',
+      doneWaMsg: 'السلام عليكم، بعثت طلب عرض آخر العام من الموقع (دكّاني للهاتف بـ {now} دج) ونأكّد الطلب.\nرقم الطلب: {ref}\n\nالاسم: {name}\nالنشاط: {act}\nالهاتف: {phone}\nالولاية: {wilaya}\nالبلدية: {commune}\n[PHONE-2026]',
       trustDz: 'برنامج جزائري', trustOff: 'يخدم بلا أنترنت', trustHelp: 'مساعدة في واتساب',
       faqQ: 'أسئلة',
       faq: [
@@ -578,7 +585,9 @@
       sendFailWa: 'envoyez-la sur WhatsApp',
       doneT: 'Commande reçue ✅',
       doneD: 'Nous vous appelons au {phone} pour confirmer. Ensuite le document de licence vous est livré, et vous payez {now} DA à la réception.',
-      doneTry: 'Téléchargez Doukkany sur Google Play et essayez-le en attendant la licence',
+      doneWa: 'Confirmer la commande sur WhatsApp maintenant',
+      doneWaNote: 'Cela nous aide à vous livrer plus vite.',
+      doneWaMsg: 'Bonjour, j’ai envoyé ma commande de l’offre de fin d’année depuis le site (Doukkany téléphone à {now} DA) et je la confirme.\nN° de commande : {ref}\n\nNom : {name}\nActivité : {act}\nTéléphone : {phone}\nWilaya : {wilaya}\nCommune : {commune}\n[PHONE-2026]',
       trustDz: 'Logiciel algérien', trustOff: 'Marche sans internet', trustHelp: 'Aide sur WhatsApp',
       faqQ: 'Questions',
       faq: [
@@ -883,6 +892,8 @@
       order.state = 'done';
       order.phone = body.phone;
       order.ref = orderRef(body.request_id);
+      // Kept in memory only (never saved), for the "confirm on WhatsApp" message.
+      order.info = { name: body.name, act: body.shop_type, phone: body.phone, wilaya: body.wilaya, commune: body.commune };
       // The order is with us now: forget the buyer's details in this tab.
       buyer = { name: '', activity: '', phone: '', wilaya: 0, wilayaTxt: '', commune: '', communeOther: '', requestId: '', leadEventId: '' };
       saveBuyer();
@@ -896,7 +907,8 @@
     if (!on) return;
     $('done-ref').textContent = order.ref;
     $('done-d').textContent = fill(t.doneD, { phone: order.phone, now: num(PROMO.price) });
-    $('try2').href = playUrl();
+    var i = order.info || {};
+    $('done-wa').href = waUrl(fill(plain(t.doneWaMsg), { ref: order.ref, name: i.name, act: i.act, phone: i.phone, wilaya: i.wilaya, commune: i.commune }));
     updateBar();
     try { $('order-done').focus({ preventScroll: true }); } catch (e) {}
     $('order').scrollIntoView({ block: 'start' });
@@ -1009,7 +1021,7 @@
   $('f-wilaya-txt').addEventListener('input', function (e) { buyer.wilayaTxt = e.target.value; edited(); if (tried) showErrors(); });
   $('f-commune-txt').addEventListener('input', function (e) { buyer.communeOther = e.target.value; edited(); if (tried) showErrors(); });
   $('try').addEventListener('click', function () { track('google_play_clicked', { platform: 'android', link_type: 'play_store', download_trigger: 'button' }); });
-  $('try2').addEventListener('click', function () { track('google_play_clicked', { platform: 'android', link_type: 'play_store', download_trigger: 'after_order' }); });
+  $('done-wa').addEventListener('click', function () { track('whatsapp_support_clicked', { purpose: 'order_confirm', method: 'whatsapp', link_type: 'whatsapp' }); });
   $('wa-float').addEventListener('click', function () { track('whatsapp_support_clicked', { purpose: 'help', value: undefined, currency: undefined }); });
   document.querySelectorAll('.langs button').forEach(function (b) {
     b.addEventListener('click', function () {
