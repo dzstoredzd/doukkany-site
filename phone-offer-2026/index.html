@@ -132,10 +132,21 @@
   .feat b { display: block; font-size: 1.06rem; }
   .feat p { color: var(--muted); font-size: .95rem; }
   @media (min-width: 600px) { .feats { grid-template-columns: 1fr 1fr; } }
-  .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-  .shot { display: block; width: 100%; margin: 0; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-sm); cursor: zoom-in; }
+  /* App pictures: one row that scrolls left and right, with arrows on both sides (owner, 2026-12-09).
+     Same height for every picture; each picture keeps its own width. */
+  .shots-box { position: relative; margin-top: 14px; }
+  .shots { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 2px 0 4px; }
+  .shots::-webkit-scrollbar { display: none; }
+  .shot { flex: none; display: block; width: auto; margin: 0; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-sm); cursor: zoom-in; scroll-snap-align: start; }
   .shot:hover { border-color: #9FD3B8; }
-  .shot img { display: block; width: 100%; height: auto; border-radius: 8px; background: #F3F6FB; }
+  .shot img { display: block; width: auto; height: 240px; border-radius: 8px; background: #F3F6FB; }
+  @media (min-width: 600px) { .shot img { height: 300px; } }
+  .shots-arrow { position: absolute; top: calc(50% - 14px); transform: translateY(-50%); z-index: 1; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: rgba(255,255,255,.96); color: var(--green); box-shadow: 0 4px 14px rgba(23,33,43,.18); cursor: pointer; transition: opacity .15s; }
+  .shots-arrow .ic { width: 24px; height: 24px; stroke-width: 2.5; }
+  .shots-arrow:hover { background: var(--mint-2); }
+  .shots-arrow[disabled] { opacity: 0; pointer-events: none; }
+  .shots-arrow.l { left: -6px; }
+  .shots-arrow.r { right: -6px; }
   .shot span { display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 4px; font-size: .8rem; font-weight: 700; color: var(--muted); line-height: 1.3; }
   .shot span .ic { width: 14px; height: 14px; }
   /* Picture viewer (tap a picture to see it big) */
@@ -227,7 +238,9 @@
   <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></symbol>
   <symbol id="i-update" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></symbol>
-  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-zoom"viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM15 2v5h5M9 12h4M9 16h3"/><rect x="14" y="13" width="4" height="4" rx=".5"/></symbol>
   <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.4L20 8H6.2M9 20h.01M17 20h.01"/></symbol>
   <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"/></symbol>
@@ -308,7 +321,11 @@
       <h2 data-t="featQ"></h2>
       <p class="h2-sub" data-t="featSub"></p>
       <ul class="feats" id="feats"></ul>
-      <div class="shots" id="shots"></div>
+      <div class="shots-box">
+        <button type="button" class="shots-arrow l" id="shots-l" data-dir="-1"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <div class="shots" id="shots"></div>
+        <button type="button" class="shots-arrow r" id="shots-r" data-dir="1"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
       <p class="cap" data-t="cap"></p>
     </section>
 
@@ -435,6 +452,12 @@
   var QR_ACTIVATION = true;
   function pick(v) { return v && typeof v === 'object' && !Array.isArray(v) && 'code' in v ? (QR_ACTIVATION ? v.qr : v.code) : v; }
   var PROMO = OFFER.promos.phone2026;
+  // App pictures (real Doukkany screens, demo shop), reused from /start/: folder, width, height.
+  // Each exists in -ar and -fr. width/height only reserve the space before the picture loads.
+  var SHOT_FILES = {
+    profit: ['v2/assets/feat-', 480, 519], credit: ['v2/assets/feat-', 480, 573], stock: ['v2/assets/feat-', 480, 517],
+    sell: ['v2/assets/feat-', 480, 559], cart: ['assets/', 360, 674], cash: ['v2/assets/feat-', 480, 546]
+  }; // No "today" picture: /start/assets/today is the same screen as feat-profit.
   // Activity: free text (owner, 2026-12-03); these are only suggestions under the box.
   var ACTS = ['grocery', 'clothes', 'phones', 'cosmetics', 'autoparts', 'bakery', 'services'];
 
@@ -484,8 +507,8 @@
         ['i-cash', '#E65100', 'تحكّم في الصندوق', 'تفتح الصندوق الصباح وتغلقو العشية، وتعرف إذا كاين نقص.'],
         ['i-cloudoff', '#455A64', 'بلا أنترنت', 'اخدم حتى كي ما يكونش عندك الأنترنت. الأنترنت غير مرة وحدة للتفعيل.']
       ],
-      shots: [['profit', 'الربح'], ['credit', 'الكريدي'], ['sell', 'البيع']],
-      shotOpen: 'كبّر الصورة', shotClose: 'سكّر',
+      shots: [['profit', 'الربح'], ['credit', 'الكريدي'], ['stock', 'السلعة'], ['sell', 'البيع'], ['cart', 'السلة'], ['cash', 'الصندوق']],
+      shotOpen: 'كبّر الصورة', shotClose: 'سكّر', shotsL: 'الصور لليسار', shotsR: 'الصور لليمين',
       shotAlt: 'صورة من تطبيق دكّاني: {t}',
       cap: 'صور حقيقية من دكّاني (محل تجريبي)',
       formT: 'اطلب دركا، وتخلّص كي يوصلك',
@@ -571,8 +594,8 @@
         ['i-cash', '#E65100', 'Maîtrisez la caisse', 'Ouvrez la caisse le matin, fermez-la le soir, voyez s’il manque de l’argent.'],
         ['i-cloudoff', '#455A64', 'Sans internet', 'Travaillez même sans internet. Internet une seule fois pour l’activation.']
       ],
-      shots: [['profit', 'Bénéfice'], ['credit', 'Crédits'], ['sell', 'Vente']],
-      shotOpen: 'Agrandir l’image', shotClose: 'Fermer',
+      shots: [['profit', 'Bénéfice'], ['credit', 'Crédits'], ['stock', 'Stock'], ['sell', 'Vente'], ['cart', 'Panier'], ['cash', 'Caisse']],
+      shotOpen: 'Agrandir l’image', shotClose: 'Fermer', shotsL: 'Images vers la gauche', shotsR: 'Images vers la droite',
       shotAlt: 'Image de l’application Doukkany : {t}',
       cap: 'Vraies images de Doukkany (magasin de démonstration)',
       formT: 'Commandez, payez à la livraison',
@@ -962,11 +985,15 @@
         '<span><b>' + esc(f[2]) + '</b><p>' + esc(f[3]) + '</p></span></li>';
     }).join('');
     $('shots').innerHTML = t.shots.map(function (s) {
-      var src = '../start/v2/assets/feat-' + s[0] + '-' + lang + '.webp', alt = fill(t.shotAlt, { t: s[1] });
+      var p = SHOT_FILES[s[0]], src = '../start/' + p[0] + s[0] + '-' + lang + '.webp', alt = fill(t.shotAlt, { t: s[1] });
       return '<button type="button" class="shot" data-src="' + src + '" data-alt="' + esc(alt) + '" aria-label="' + esc(t.shotOpen + ': ' + s[1]) + '">' +
-        '<img src="' + src + '" width="480" height="520" loading="lazy" alt="' + esc(alt) + '">' +
+        '<img src="' + src + '" width="' + p[1] + '" height="' + p[2] + '" loading="lazy" alt="' + esc(alt) + '">' +
         '<span><svg class="ic" aria-hidden="true"><use href="#i-zoom"/></svg>' + esc(s[1]) + '</span></button>';
     }).join('');
+    $('shots').scrollLeft = 0; // back to the first picture (after a language change)
+    $('shots-l').setAttribute('aria-label', t.shotsL);
+    $('shots-r').setAttribute('aria-label', t.shotsR);
+    updateArrows();
     $('viewer-close').textContent = t.shotClose;
     $('faq').innerHTML = t.faq.map(function (q) {
       return '<details><summary>' + esc(pick(q[0])) + '</summary><p>' + esc(fill(pick(q[1]), v)) + '</p></details>';
@@ -1010,6 +1037,24 @@
     $('viewer-img').alt = b.dataset.alt;
     dlg.showModal();
   });
+  // Left and right arrows on the picture row. Works the same in Arabic (right to left) and
+  // French: the edges are read from where the pictures are on screen, not from scrollLeft.
+  function updateArrows() {
+    var box = $('shots'), first = box.firstElementChild, last = box.lastElementChild;
+    if (!first) return;
+    var r = box.getBoundingClientRect(), a = first.getBoundingClientRect(), b = last.getBoundingClientRect();
+    $('shots-l').disabled = Math.min(a.left, b.left) >= r.left - 2;
+    $('shots-r').disabled = Math.max(a.right, b.right) <= r.right + 2;
+  }
+  [$('shots-l'), $('shots-r')].forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var box = $('shots');
+      box.scrollBy({ left: Number(btn.dataset.dir) * Math.max(160, box.clientWidth * 0.8), behavior: 'smooth' });
+    });
+  });
+  $('shots').addEventListener('scroll', updateArrows, { passive: true });
+  $('shots').addEventListener('load', updateArrows, true); // a picture loaded: widths changed
+  window.addEventListener('resize', updateArrows);
   $('viewer-close').addEventListener('click', function () { $('viewer').close(); });
   $('viewer').addEventListener('click', function (e) { if (e.target === $('viewer')) $('viewer').close(); });
   $('form').addEventListener('submit', function (e) { e.preventDefault(); send(); });
