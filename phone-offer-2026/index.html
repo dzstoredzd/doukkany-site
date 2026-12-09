@@ -112,6 +112,7 @@
   .steps small { display: block; color: var(--muted); font-size: .93rem; }
 
   /* What you receive: the licence document */
+  .get-pic { display: block; width: 100%; height: auto; margin-top: 14px; border-radius: var(--r-md); border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--mint-2); }
   .doc { display: flex; gap: 12px; align-items: center; margin-top: 14px; padding: 14px; background: #fff; border: 2px dashed #9FD3B8; border-radius: var(--r-md); font-weight: 700; font-size: 1.05rem; }
   .doc-ic { flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--mint); color: var(--green); }
   .doc-ic .ic { width: 30px; height: 30px; }
@@ -285,6 +286,10 @@
     <!-- 2. What the buyer receives (owner, 2026-12-02): the licence document, free extras -->
     <section>
       <h2 data-t="getQ"></h2>
+      <!-- The licence document and a phone scanning its QR (owner, 2026-12-09). QR mode only. -->
+      <img class="get-pic" id="get-pic" src="assets/licence-qr-640.webp"
+        srcset="assets/licence-qr-640.webp 640w, assets/licence-qr-1240.webp 1240w"
+        sizes="(min-width: 620px) 588px, calc(100vw - 32px)" width="1240" height="698" loading="lazy" decoding="async" alt="">
       <div class="doc">
         <span class="doc-ic"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg></span>
         <p id="get-d"></p>
@@ -457,6 +462,7 @@
       getQ: 'واش يوصلك كي تطلب؟',
       getD: { qr: 'توصلك وثيقة رخصة دكّاني تاعك، فيها رمز QR باش تفعّل التطبيق بسهولة.',
         code: 'توصلك وثيقة رخصة دكّاني تاعك، فيها كود التفعيل باش تفعّل التطبيق بسهولة.' },
+      getPicAlt: 'وثيقة رخصة دكّاني فيها رمز QR، وهاتف يسكانيه باش يفعّل التطبيق',
       tagline: { qr: 'اطلبها، استلمها، سكاني الكود وابدا تخدم!', code: 'اطلبها، استلمها، اكتب الكود وابدا تخدم!' },
       taglineSub: '{now} دج برك، تخلّصها كي توصلك.',
       howQ: 'كيفاش تطلب وتفعّل دكّاني؟',
@@ -544,6 +550,7 @@
       getQ: 'Que recevez-vous ?',
       getD: { qr: 'Vous recevez votre document de licence Doukkany, avec un code QR pour activer l’application facilement.',
         code: 'Vous recevez votre document de licence Doukkany, avec le code d’activation pour activer l’application facilement.' },
+      getPicAlt: 'Le document de licence Doukkany avec son code QR, scanné par un téléphone pour activer l’application',
       tagline: { qr: 'Commandez, recevez, scannez le code et commencez !', code: 'Commandez, recevez, tapez le code et commencez !' },
       taglineSub: '{now} DA seulement, payés à la réception.',
       howQ: 'Comment commander et activer Doukkany ?',
@@ -943,6 +950,8 @@
     $('try').href = playUrl();
     $('ios').hidden = DEVICE !== 'ios';
     $('get-d').textContent = pick(t.getD);
+    $('get-pic').hidden = !QR_ACTIVATION; // the picture shows a QR scan
+    $('get-pic').alt = t.getPicAlt;
     $('tagline').innerHTML = esc(pick(t.tagline)) + '<span>' + esc(fill(t.taglineSub, v)) + '</span>';
     $('steps').innerHTML = t.steps.map(function (s) {
       s = pick(s);
