@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عرض آخر العام: دكّاني في الهاتف بـ 5 000 دج · Doukkany</title>
-<meta name="description" content="Doukkany for Android phones: end-of-year offer, 5 000 DA once instead of 9 000 DA, until 31 December 2026. Free delivery, pay on delivery. Works without internet.">
+<meta name="description" content="Doukkany for Android phones: end-of-year offer, 5 000 DA once instead of 9 000 DA, until 31 December 2026. Home delivery 600 DA, pay on delivery. Works without internet.">
 <meta name="theme-color" content="#117A4B">
 <link rel="icon" type="image/png" href="../download/assets/favicon-64.png">
 <link rel="apple-touch-icon" href="../download/assets/icon-192.png">
 <meta property="og:title" content="عرض آخر العام: دكّاني في الهاتف بـ 5 000 دج برك">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yousoft.site/doukkany-site/phone-offer-2026/">
-<meta property="og:description" content="سيّر محلك من هاتفك. التوصيل مجاني وتخلّص كي يوصلك. حتى 31 ديسمبر.">
+<meta property="og:description" content="سيّر محلك من هاتفك. التوصيل للدار 600 دج وتخلّص كي يوصلك. حتى 31 ديسمبر.">
 <meta property="og:image" content="https://yousoft.site/doukkany-site/start/og/start-1200x630.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -336,7 +336,7 @@
         <p class="h2-sub" data-t="formSub"></p>
         <div class="sum">
           <span><span data-t="sumName"></span><small data-t="sumFree"></small></span>
-          <span class="tot"><span class="ltr" data-price="now"></span> <span data-t="cur"></span></span>
+          <span class="tot"><span class="ltr" data-price="total"></span> <span data-t="cur"></span></span>
         </div>
         <form id="form" novalidate>
           <input id="f-website" class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -423,15 +423,15 @@
 
 <noscript><p class="wrap note warn">Doukkany · <a href="https://wa.me/213775452101">WhatsApp 0775 45 21 01</a></p></noscript>
 
-<script src="../js/offer.js?v=6"></script>
+<script src="../js/offer.js?v=7"></script>
 <script src="../js/tracking.js?v=5"></script>
 <script>
 /* /phone-offer-2026/: end-of-year offer, Doukkany for one Android phone, 5 000 DA once
  * (owner, 2026-12-02). Price and end date: js/offer.js (promos.phone2026), checked again by the
  * site-order server (SERVER_PROMOS). The buyer fills the order form (name, activity, phone,
  * wilaya, commune); the order goes to the Admin CRM like the /start/v2/ delivery orders (offer
- * 'phone', devices 'phone', pay 'cod'). Free delivery: the activation code is delivered and
- * paid on arrival. If sending fails, the same order can go on WhatsApp.
+ * 'phone', devices 'phone', pay 'cod'). The activation code is delivered and paid on
+ * arrival: the licence + the home delivery (promos.phone2026.delivery, owner 2026-12-16). If sending fails, the same order can go on WhatsApp.
  * Events go to Google Tag Manager (js/tracking.js) with funnel_version 'phone_offer_2026':
  * fixed values only, never a name or a phone number. Our own anonymous counter (start/counter.js)
  * is NOT used here: its server accepts only the /start/ pages. */
@@ -472,13 +472,13 @@
       punch: 'بلا ميكرو، بلا أنترنت، وبلا اشتراك!',
       save: 'وفّر {save} دج · تخفيض {pctTxt}',
       payOnce: 'تخلّص مرة وحدة، وتخدم بيه مدى الحياة',
-      perkFree: 'التوصيل مجاني', perkCod: 'تخلّص كي يوصلك',
+      perkFree: 'التوصيل للدار {delivery} دج', perkCod: 'تخلّص كي يوصلك',
       perkCourse: 'دروس فيديو مجانية', perkUpdates: 'تحديثات مجانية',
-      priceAll: 'السعر كامل فيه التوصيل، بلا مصاريف أخرى.',
+      priceAll: 'مع التوصيل للدار: {total} دج كامل، بلا مصاريف أخرى.',
       endsDays: 'العرض يكمل في 31 ديسمبر 2026 · باقي {n} يوم',
       endsOne: 'العرض يكمل في 31 ديسمبر 2026 · اليوم آخر يوم',
       orderNow: 'اطلب نسختك دركا',
-      barSmall: 'التوصيل مجاني',
+      barSmall: '+ {delivery} دج للتوصيل',
       tryBtn: 'ولا جرّب {days} يوم مجانا قبل ما تشري',
       ios: 'دكّاني يخدم غير في هواتف Android، ما يخدمش في iPhone.',
       // What you receive (owner's text, 2026-12-02). { qr, code }: QR_ACTIVATION picks one.
@@ -487,12 +487,12 @@
         code: 'توصلك وثيقة رخصة دكّاني تاعك، فيها كود التفعيل باش تفعّل التطبيق بسهولة.' },
       getPicAlt: 'وثيقة رخصة دكّاني فيها رمز QR، وهاتف يسكانيه باش يفعّل التطبيق',
       tagline: { qr: 'اطلبها، استلمها، سكاني الكود وابدا تخدم!', code: 'اطلبها، استلمها، اكتب الكود وابدا تخدم!' },
-      taglineSub: '{now} دج برك، تخلّصها كي توصلك.',
+      taglineSub: '{total} دج مع التوصيل، تخلّصها كي توصلك.',
       howQ: 'كيفاش تطلب وتفعّل دكّاني؟',
       steps: [
         ['عمّر الاستمارة', 'خلّينا معلوماتك، ما تخلّص والو دركا.'],
         ['نعيطولك نأكدو الطلب', 'نتصلو بيك باش نأكدو معلومات التوصيل.'],
-        ['توصلك وثيقة الرخصة، والتوصيل مجاني', 'تستلم وثيقة الرخصة تاعك وتخلّص {now} دج.'],
+        ['توصلك وثيقة الرخصة لدارك', 'تستلم وثيقة الرخصة تاعك وتخلّص {total} دج (فيها التوصيل).'],
         { qr: ['سكاني الكود وابدا تخدم', 'حمّل دكّاني من Google Play، وسكاني رمز QR من داخل التطبيق باش تفعّلو.'],
           code: ['اكتب الكود وابدا تخدم', 'حمّل دكّاني من Google Play، واكتب كود التفعيل اللي في الوثيقة باش تفعّلو.'] }
       ],
@@ -513,7 +513,7 @@
       cap: 'صور حقيقية من دكّاني (محل تجريبي)',
       formT: 'اطلب دركا، وتخلّص كي يوصلك',
       formSub: 'عمّر المعلومات ونعيطولك نأكدو الطلب.',
-      sumName: 'دكّاني للهاتف، مدى الحياة', sumFree: 'التوصيل مجاني',
+      sumName: 'دكّاني للهاتف، مدى الحياة', sumFree: '{now} دج + {delivery} دج للتوصيل',
       fName: 'الاسم', fNamePh: 'مثلا: محمد',
       fActivity: 'نوع النشاط', fActivityPh: 'مثلا: مواد غذائية / محل هواتف وتصليح', fActivityTip: 'مثلا: مواد غذائية / محل هواتف وتصليح / ملابس وأحذية / مخبزة / قطع الغيار…', fChoose: 'اختار…',
       act: { grocery: 'مواد غذائية', clothes: 'ملابس وأحذية', phones: 'هواتف وإكسسوارات', cosmetics: 'مواد التجميل', autoparts: 'قطع الغيار', bakery: 'مخبزة', services: 'خدمات', other: 'نشاط آخر' },
@@ -522,21 +522,21 @@
       fOtherCommune: 'بلديتي ماهيش في القائمة', fOtherPh: 'اكتب اسم البلدية',
       errName: 'اكتب الاسم.', errActivity: 'اكتب نوع النشاط.', errPhone: 'اكتب رقم الهاتف باش نعيطولك.',
       errPhoneBad: 'الرقم لازم يبدا بـ 05، 06 ولا 07 وفيه 10 أرقام.', errWilaya: 'اختار الولاية.', errCommune: 'اختار البلدية.',
-      sendBtn: 'أكّد الطلب · {now} دج', sending: 'راه يتبعث…',
+      sendBtn: 'أكّد الطلب · {total} دج', sending: 'راه يتبعث…',
       reassure: 'ما تخلّص والو دركا. تخلّص كي توصلك وثيقة الرخصة.',
       sendFail: 'ما قدرناش نبعثو الطلب. معلوماتك مازالها هنا: عاود، ولا',
       sendFailWa: 'ابعثو في واتساب',
       doneT: 'طلبك وصلنا ✅',
-      doneD: 'نعيطولك على {phone} باش نأكدو الطلب. من بعد توصلك وثيقة الرخصة لعندك، وتخلّص {now} دج كي توصلك.',
+      doneD: 'نعيطولك على {phone} باش نأكدو الطلب. من بعد توصلك وثيقة الرخصة لعندك، وتخلّص {total} دج (فيها التوصيل) كي توصلك.',
       doneWa: 'أكّد الطلب في واتساب دركا',
       doneWaNote: 'هذا يعاونا نوصلولك الطلب بالخف.',
-      doneWaMsg: 'السلام عليكم، بعثت طلب عرض آخر العام من الموقع (دكّاني للهاتف بـ {now} دج) ونأكّد الطلب.\nرقم الطلب: {ref}\n\nالاسم: {name}\nالنشاط: {act}\nالهاتف: {phone}\nالولاية: {wilaya}\nالبلدية: {commune}\n[PHONE-2026]',
+      doneWaMsg: 'السلام عليكم، بعثت طلب عرض آخر العام من الموقع (دكّاني للهاتف، {total} دج مع التوصيل) ونأكّد الطلب.\nرقم الطلب: {ref}\n\nالاسم: {name}\nالنشاط: {act}\nالهاتف: {phone}\nالولاية: {wilaya}\nالبلدية: {commune}\n[PHONE-2026]',
       trustDz: 'برنامج جزائري', trustOff: 'يخدم بلا أنترنت', trustHelp: 'مساعدة في واتساب',
       faqQ: 'أسئلة',
       faq: [
         ['واش يوصلني بالضبط؟', { qr: 'وثيقة رخصة دكّاني تاعك، فيها رمز QR للتفعيل. ما يوصلكش جهاز: التطبيق تحمّلو مجانا من Google Play في هاتفك Android.',
           code: 'وثيقة رخصة دكّاني تاعك، فيها كود التفعيل. ما يوصلكش جهاز: التطبيق تحمّلو مجانا من Google Play في هاتفك Android.' }],
-        ['شحال نخلّص في التوصيل؟', 'والو. السعر كامل {now} دج، فيه التوصيل، بلا حتى مصاريف أخرى. تخلّصو كي توصلك وثيقة الرخصة.'],
+        ['شحال نخلّص في التوصيل؟', '{delivery} دج للدار. المجموع {total} دج: {now} دج للرخصة و {delivery} دج للتوصيل، بلا حتى مصاريف أخرى. تخلّصو كي توصلك وثيقة الرخصة.'],
         ['واش لازم أنترنت؟', 'لا. تحتاج الأنترنت غير مرة وحدة باش تفعّل. من بعد تبيع وتخدم بلا أنترنت.'],
         ['واش نخلّص كل شهر ولا كل عام؟', 'لا. تخلّص مرة وحدة، وتخدم بيه مدى الحياة.'],
         ['التحديثات الجاية بالدراهم؟', 'لا. التحديثات مجانية مدى الحياة مع الرخصة.'],
@@ -545,7 +545,7 @@
         ['واش نقدر نجرّب قبل ما نشري؟', 'إيه، {days} يوم مجانا. حمّلو من Google Play، وكي تفعّل السلعة والمبيعات تاعك يبقاو.']
       ],
       waHelp: 'السلام عليكم، عندي سؤال على عرض آخر العام: دكّاني للهاتف بـ {now} دج.',
-      waOrder: 'السلام عليكم، حاب نطلب عرض آخر العام: دكّاني للهاتف بـ {now} دج، الدفع كي يوصلني (التوصيل مجاني).\n\nالاسم: {name}\nالنشاط: {act}\nالهاتف: {phone}\nالولاية: {wilaya}\nالبلدية: {commune}\n[PHONE-2026]',
+      waOrder: 'السلام عليكم، حاب نطلب عرض آخر العام: دكّاني للهاتف بـ {now} دج، الدفع كي يوصلني ({total} دج مع التوصيل).\n\nالاسم: {name}\nالنشاط: {act}\nالهاتف: {phone}\nالولاية: {wilaya}\nالبلدية: {commune}\n[PHONE-2026]',
       terms: 'الشروط', privacy: 'الخصوصية',
       overT: 'عرض آخر العام كمل',
       overD: 'شكرا! تقدر تشوف الأسعار تاع دركا وتجرّب دكّاني {days} يوم مجانا.',
@@ -561,13 +561,13 @@
       punch: 'Sans PC, sans internet, sans abonnement !',
       save: 'Vous économisez {save} DA · −{pct} %',
       payOnce: 'Un seul paiement, et vous l’utilisez à vie',
-      perkFree: 'Livraison gratuite', perkCod: 'Paiement à la livraison',
+      perkFree: 'Livraison à domicile {delivery} DA', perkCod: 'Paiement à la livraison',
       perkCourse: 'Cours vidéo gratuits', perkUpdates: 'Mises à jour gratuites',
-      priceAll: 'Prix tout compris, livraison incluse, sans autre frais.',
+      priceAll: 'Avec la livraison à domicile : {total} DA en tout, sans autre frais.',
       endsDays: 'L’offre finit le 31 décembre 2026 · encore {n} jours',
       endsOne: 'L’offre finit le 31 décembre 2026 · dernier jour aujourd’hui',
       orderNow: 'Commander ma licence',
-      barSmall: 'Livraison gratuite',
+      barSmall: '+ {delivery} DA de livraison',
       tryBtn: 'ou essayez {days} jours gratuits avant d’acheter',
       ios: 'Doukkany marche seulement sur Android, pas sur iPhone.',
       getQ: 'Que recevez-vous ?',
@@ -575,12 +575,12 @@
         code: 'Vous recevez votre document de licence Doukkany, avec le code d’activation pour activer l’application facilement.' },
       getPicAlt: 'Le document de licence Doukkany avec son code QR, scanné par un téléphone pour activer l’application',
       tagline: { qr: 'Commandez, recevez, scannez le code et commencez !', code: 'Commandez, recevez, tapez le code et commencez !' },
-      taglineSub: '{now} DA seulement, payés à la réception.',
+      taglineSub: '{total} DA avec la livraison, payés à la réception.',
       howQ: 'Comment commander et activer Doukkany ?',
       steps: [
         ['Remplissez le formulaire', 'Laissez vos informations, rien à payer maintenant.'],
         ['On vous appelle pour confirmer', 'Nous confirmons avec vous les informations de livraison.'],
-        ['Le document de licence arrive, livraison gratuite', 'Vous recevez votre document de licence et payez {now} DA.'],
+        ['Le document de licence arrive chez vous', 'Vous recevez votre document de licence et payez {total} DA (livraison incluse).'],
         { qr: ['Scannez le code et commencez', 'Téléchargez Doukkany sur Google Play et scannez le code QR dans l’application pour l’activer.'],
           code: ['Tapez le code et commencez', 'Téléchargez Doukkany sur Google Play et tapez le code d’activation du document pour l’activer.'] }
       ],
@@ -600,7 +600,7 @@
       cap: 'Vraies images de Doukkany (magasin de démonstration)',
       formT: 'Commandez, payez à la livraison',
       formSub: 'Remplissez vos informations, nous vous appelons pour confirmer.',
-      sumName: 'Doukkany téléphone, à vie', sumFree: 'Livraison gratuite',
+      sumName: 'Doukkany téléphone, à vie', sumFree: '{now} DA + {delivery} DA de livraison',
       fName: 'Nom', fNamePh: 'ex. : Mohamed',
       fActivity: 'Type d’activité', fActivityPh: 'ex. : alimentation / téléphonie', fActivityTip: 'ex. : alimentation / téléphones et réparation / vêtements / boulangerie / pièces détachées…', fChoose: 'Choisir…',
       act: { grocery: 'Alimentation', clothes: 'Vêtements et chaussures', phones: 'Téléphones et accessoires', cosmetics: 'Cosmétiques', autoparts: 'Pièces détachées', bakery: 'Boulangerie', services: 'Services', other: 'Autre commerce' },
@@ -609,21 +609,21 @@
       fOtherCommune: 'Ma commune n’est pas dans la liste', fOtherPh: 'Écrivez la commune',
       errName: 'Écrivez votre nom.', errActivity: 'Écrivez votre activité.', errPhone: 'Écrivez votre numéro pour que nous puissions vous appeler.',
       errPhoneBad: 'Le numéro doit commencer par 05, 06 ou 07 et avoir 10 chiffres.', errWilaya: 'Choisissez la wilaya.', errCommune: 'Choisissez la commune.',
-      sendBtn: 'Confirmer la commande · {now} DA', sending: 'Envoi…',
+      sendBtn: 'Confirmer la commande · {total} DA', sending: 'Envoi…',
       reassure: 'Rien à payer maintenant. Vous payez à la réception du document de licence.',
       sendFail: 'La commande n’est pas partie. Vos informations sont gardées : réessayez, ou',
       sendFailWa: 'envoyez-la sur WhatsApp',
       doneT: 'Commande reçue ✅',
-      doneD: 'Nous vous appelons au {phone} pour confirmer. Ensuite le document de licence vous est livré, et vous payez {now} DA à la réception.',
+      doneD: 'Nous vous appelons au {phone} pour confirmer. Ensuite le document de licence vous est livré, et vous payez {total} DA (livraison incluse) à la réception.',
       doneWa: 'Confirmer la commande sur WhatsApp maintenant',
       doneWaNote: 'Cela nous aide à vous livrer plus vite.',
-      doneWaMsg: 'Bonjour, j’ai envoyé ma commande de l’offre de fin d’année depuis le site (Doukkany téléphone à {now} DA) et je la confirme.\nN° de commande : {ref}\n\nNom : {name}\nActivité : {act}\nTéléphone : {phone}\nWilaya : {wilaya}\nCommune : {commune}\n[PHONE-2026]',
+      doneWaMsg: 'Bonjour, j’ai envoyé ma commande de l’offre de fin d’année depuis le site (Doukkany téléphone, {total} DA avec la livraison) et je la confirme.\nN° de commande : {ref}\n\nNom : {name}\nActivité : {act}\nTéléphone : {phone}\nWilaya : {wilaya}\nCommune : {commune}\n[PHONE-2026]',
       trustDz: 'Logiciel algérien', trustOff: 'Marche sans internet', trustHelp: 'Aide sur WhatsApp',
       faqQ: 'Questions',
       faq: [
         ['Qu’est-ce que je reçois exactement ?', { qr: 'Votre document de licence Doukkany, avec un code QR d’activation. Aucun appareil n’est livré : l’application se télécharge gratuitement sur Google Play, sur votre téléphone Android.',
           code: 'Votre document de licence Doukkany, avec le code d’activation. Aucun appareil n’est livré : l’application se télécharge gratuitement sur Google Play, sur votre téléphone Android.' }],
-        ['Combien coûte la livraison ?', 'Rien. Le prix de {now} DA est tout compris, livraison incluse, aucun autre frais. Vous payez à la réception du document de licence.'],
+        ['Combien coûte la livraison ?', '{delivery} DA à domicile. Total {total} DA : {now} DA pour la licence et {delivery} DA pour la livraison, aucun autre frais. Vous payez à la réception du document de licence.'],
         ['Faut-il internet ?', 'Non. Internet une seule fois pour activer. Ensuite vous vendez sans internet.'],
         ['Je paie chaque mois ou chaque année ?', 'Non. Un seul paiement, et vous l’utilisez à vie.'],
         ['Les futures mises à jour sont payantes ?', 'Non. Les mises à jour sont gratuites à vie avec la licence.'],
@@ -632,7 +632,7 @@
         ['Je peux essayer avant d’acheter ?', 'Oui, {days} jours gratuits. Téléchargez sur Google Play ; à l’activation, vos produits et ventes restent.']
       ],
       waHelp: 'Bonjour, j’ai une question sur l’offre de fin d’année : Doukkany téléphone à {now} DA.',
-      waOrder: 'Bonjour, je veux l’offre de fin d’année : Doukkany téléphone à {now} DA, paiement à la livraison (livraison gratuite).\n\nNom : {name}\nActivité : {act}\nTéléphone : {phone}\nWilaya : {wilaya}\nCommune : {commune}\n[PHONE-2026]',
+      waOrder: 'Bonjour, je veux l’offre de fin d’année : Doukkany téléphone à {now} DA, paiement à la livraison ({total} DA avec la livraison).\n\nNom : {name}\nActivité : {act}\nTéléphone : {phone}\nWilaya : {wilaya}\nCommune : {commune}\n[PHONE-2026]',
       terms: 'Conditions', privacy: 'Confidentialité',
       overT: 'L’offre de fin d’année est terminée',
       overD: 'Merci ! Voyez les prix actuels et essayez Doukkany {days} jours gratuits.',
@@ -670,7 +670,7 @@
   var LRI = String.fromCharCode(0x2066), PDI = String.fromCharCode(0x2069);
   function num(n) { return LRI + OFFER.format(n) + PDI; }
   function vars() {
-    return { now: num(PROMO.price), was: num(PROMO.was), save: num(PROMO.was - PROMO.price), days: OFFER.trialDays,
+    return { now: num(PROMO.price), delivery: num(PROMO.delivery), total: num(total()), was: num(PROMO.was), save: num(PROMO.was - PROMO.price), days: OFFER.trialDays,
       pct: pct(), pctTxt: LRI + pct() + '%' + PDI }; // "44%" kept left to right in Arabic
   }
   function pct() { return Math.round((PROMO.was - PROMO.price) * 100 / PROMO.was); } // 9 000 → 5 000: 44
@@ -686,7 +686,7 @@
   }
   function waUrl(text) { return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text); }
   // WhatsApp gets plain numbers: no direction marks inside the message.
-  function plain(s) { return fill(s, { now: OFFER.format(PROMO.price) }); }
+  function plain(s) { return fill(s, { now: OFFER.format(PROMO.price), total: OFFER.format(total()) }); }
 
   // ---- Google Tag Manager events (fixed values only) ----
   function track(name, p, opts) {
@@ -936,7 +936,7 @@
     $('order-done').hidden = !on;
     if (!on) return;
     $('done-ref').textContent = order.ref;
-    $('done-d').textContent = fill(t.doneD, { phone: order.phone, now: num(PROMO.price) });
+    $('done-d').textContent = fill(t.doneD, { phone: order.phone, total: num(total()) });
     var i = order.info || {};
     $('done-wa').href = waUrl(fill(plain(t.doneWaMsg), { ref: order.ref, name: i.name, act: i.act, phone: i.phone, wilaya: i.wilaya, commune: i.commune }));
     updateBar();
@@ -959,7 +959,7 @@
       if (typeof s === 'string') el.textContent = fill(s, v);
     });
     document.querySelectorAll('[data-price]').forEach(function (el) {
-      el.textContent = OFFER.format(el.dataset.price === 'was' ? PROMO.was : PROMO.price);
+      el.textContent = OFFER.format(el.dataset.price === 'was' ? PROMO.was : el.dataset.price === 'total' ? total() : PROMO.price);
     });
     $('wa-float').href = waUrl(plain(t.waHelp));
     $('live').hidden = !live;

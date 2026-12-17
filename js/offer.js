@@ -49,9 +49,10 @@
     promos: {
       // Owner, 2026-12-02: end-of-year offer, phone app alone 5 000 DA, sold on its own page
       // /phone-offer-2026/. Same licence as the normal phone offer (code kind `phone`).
-      // Paid at delivery, free delivery: the activation code is delivered (site-order offer
-      // 'phone', devices 'phone').
-      phone2026: { plan: 'phone', code: 'phone', price: 5000, was: 9000, delivery: 0, ends: '2027-01-01T00:00:00+01:00' }
+      // Paid at delivery: the activation code is delivered (site-order offer 'phone', devices
+      // 'phone'). Home delivery 600 DA paid by the buyer (owner, 2026-12-16, same as the app's
+      // "Pay now"; it was free before).
+      phone2026: { plan: 'phone', code: 'phone', price: 5000, was: 9000, delivery: 600, ends: '2027-01-01T00:00:00+01:00' }
     },
     // The promo if it is still on at `now` (a Date), else null.
     promoLive: function (id, now) {

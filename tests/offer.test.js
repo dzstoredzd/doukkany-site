@@ -75,6 +75,7 @@ test('buying a PC offer: + 1 500 DA home delivery of the USB key at delivery, no
 test('end-of-year phone offer 2026: 5 000 DA until 31 Dec, normal prices untouched (owner 2026-12-02)', () => {
   const p = OFFER.promos.phone2026;
   assert.equal(p.price, 5000);
+  assert.equal(p.delivery, 600, 'home delivery paid by the buyer (owner 2026-12-16)');
   assert.equal(p.was, OFFER.plans.phone.price, 'the crossed price is the normal phone price');
   assert.equal(p.plan, 'phone');
   assert.equal(p.code, OFFER.plans.phone.code, 'same licence code kind as the normal phone offer');
@@ -91,4 +92,18 @@ test('format writes thousands with a no-break space', () => {
   assert.equal(OFFER.format(9000), '9 000');
   assert.equal(OFFER.format(500), '500');
   assert.equal(OFFER.format(123456), '123 456');
+});
+
+test('the phone offer page: the new price file is asked by a new address, and the privacy page names it', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  // ?v=6 is live with free delivery: a kept copy would send the old total (2026-12-16).
+  const version = Number(/js\/offer\.js\?v=(\d+)/.exec(read('phone-offer-2026/index.html'))[1]);
+  assert.ok(version >= 7, 'raise ?v= whenever js/offer.js changes');
+  const privacy = read('privacy.html');
+  for (const [l, offer] of [['ar', 'رخصة الهاتف'], ['fr', 'licence téléphone'], ['en', 'phone licence']]) {
+    const item = id => privacy.slice(privacy.indexOf(`id="${id}-${l}"`)).split('</li>')[0];
+    assert.ok(item('phone-offer-orders').includes('/phone-offer-2026/') && item('phone-offer-orders').includes('Telegram'), l);
+    assert.ok(item('meta-server').includes(offer), l + ' Meta Lead');
+  }
 });
