@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Opened only from the QR of the Windows app. Not for search engines. No tracking on this page. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>إرسال إثبات الدفع · Doukkany</title>
+<meta name="theme-color" content="#117A4B">
+<link rel="icon" type="image/png" href="../download/assets/favicon-64.png">
+<link rel="stylesheet" href="receipt.css?v=1">
+</head>
+<body>
+
+<header class="wrap top">
+  <span class="logo">
+    <img class="ar" src="../download/assets/doukkany-wordmark-ar.png" width="80" height="34" alt="دكّاني">
+    <img class="lat" src="../download/assets/doukkany-wordmark-latin.png" width="90" height="22" alt="Doukkany">
+  </span>
+  <nav class="langs" aria-label="Language">
+    <button type="button" data-lang="ar" lang="ar" aria-label="العربية">ع</button><button type="button" data-lang="fr" lang="fr" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <noscript><p class="msg bad">Doukkany · JavaScript · <a href="https://wa.me/213775452101">WhatsApp 0775 45 21 01</a></p></noscript>
+
+  <!-- 1. Asking the server about the order -->
+  <section id="s-load" class="center" role="status" hidden>
+    <span class="spin" aria-hidden="true"></span>
+    <p data-t="loading"></p>
+  </section>
+
+  <!-- 2. The order, the phone number and the picture (or, for BaridiMob only, the PDF) -->
+  <form id="s-form" novalidate hidden>
+    <h1 tabindex="-1" data-t="formT"></h1>
+    <p class="lead" id="lead"></p>
+    <p class="msg warn" id="again" data-t="again" hidden></p>
+
+    <div class="card order">
+      <div class="what"><b id="o-kind"></b><small id="o-method"></small><small><span data-t="order"></span> <span class="ltr o-ref"></span></small></div>
+      <div class="price"><span class="ltr" id="o-num"></span> <span id="o-cur"></span></div>
+    </div>
+
+    <label class="lab" for="phone" data-t="phone"></label>
+    <input id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="24" placeholder="0550 00 00 00" aria-describedby="phone-err phone-hint">
+    <p class="err" id="phone-err" role="alert" hidden></p>
+    <p class="hint" id="phone-hint" data-t="phoneHint"></p>
+
+    <div id="pic-box" class="card pic" hidden>
+      <img id="pic" alt="">
+      <p class="pdf" id="pdf" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/></svg><b id="pdf-name" dir="auto"></b> <span class="ltr" id="pdf-size"></span></p>
+      <p class="ok" id="pic-ok"></p>
+    </div>
+    <div id="picks">
+      <div id="p-file"><input class="sr" id="f-file" type="file" accept="image/*"><label class="pick" for="f-file"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg><span data-t="pickFile"></span></label></div>
+      <div id="p-pdf" hidden><input class="sr" id="f-pdf" type="file" accept="application/pdf"><label class="pick" for="f-pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/></svg><span data-t="pickPdf"></span></label></div>
+      <div id="p-cam"><input class="sr" id="f-cam" type="file" accept="image/*" capture="environment"><label class="pick" for="f-cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-t="pickCam"></span></label></div>
+    </div>
+    <p class="err" id="pic-err" role="alert" hidden></p>
+
+    <p class="msg bad" id="send-err" role="alert" hidden></p>
+    <button type="submit" class="btn" id="send"></button>
+    <p class="hint mid" id="sending" role="status"></p>
+    <p class="hint mid"><span data-t="privacy"></span> <a id="privacy" target="_blank" rel="noopener" data-t="privacyLink"></a></p>
+  </form>
+
+  <!-- 3. The receipt reached us -->
+  <section id="s-done" class="center" hidden>
+    <span class="big good" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    <h1 tabindex="-1" data-t="doneT"></h1>
+    <p class="lead" data-t="doneD"></p>
+    <p class="card"><span data-t="order"></span> <b class="ltr o-ref"></b></p>
+    <button type="button" class="btn soft" id="another" data-t="another"></button>
+  </section>
+
+  <!-- 4. Nothing can be sent now -->
+  <section id="s-stop" class="center" hidden>
+    <span class="big" id="stop-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v7M12 17.5v.01"/></svg></span>
+    <h1 tabindex="-1" id="stop-t"></h1>
+    <p class="lead" id="stop-d"></p>
+    <button type="button" class="btn" id="retry" data-t="retry" hidden></button>
+    <a class="btn soft" id="wa" target="_blank" rel="noopener" data-t="wa"></a>
+  </section>
+</main>
+
+<script src="logic.js?v=1"></script>
+<script src="texts.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
