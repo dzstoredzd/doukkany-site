@@ -141,7 +141,7 @@ test('old Android browsers: no new JavaScript, no CSS variables, no flex gap', (
 
 test('legal pages say it in the three languages: receipt pictures, 90 days, no "no payment in the app"', () => {
   const part = (html, l) => html.slice(html.indexOf('id="' + l + '"'), html.indexOf('</section>', html.indexOf('id="' + l + '"')));
-  const day = { ar: '16 ديسمبر 2026', fr: '16 décembre 2026', en: 'December 16, 2026' };
+  const day = { ar: '21 ديسمبر 2026', fr: '21 décembre 2026', en: 'December 21, 2026' };
   const proof = { ar: 'إثبات الدفع', fr: 'reçu', en: 'receipt' };
   const privacy = read('privacy.html'), terms = read('terms.html'), del = read('delete-data.html');
   for (const l of ['ar', 'fr', 'en']) {
@@ -151,6 +151,9 @@ test('legal pages say it in the three languages: receipt pictures, 90 days, no "
     assert.ok(p.includes('/receipt/') && p.includes('Telegram') && p.includes('BaridiMob'), l + ' privacy');
     for (const page of [p, part(del, l)]) assert.ok(page.includes(proof[l]) && page.includes('90') && page.includes('DK-'), l + ' kept 90 days');
     assert.ok(part(terms, l).includes('BaridiMob'), l + ' terms');
+    // The app's terms box (kTermsVersion = this date) covers Microsoft Clarity (2026-12-21).
+    assert.ok(p.includes('id="clarity-' + l + '"') && p.includes('https://privacy.microsoft.com/privacystatement'), l + ' Clarity');
+    assert.ok(part(terms, l).includes('privacy.html#clarity-' + l), l + ' Clarity in the terms');
     // A BaridiMob receipt may be a PDF (2026-12-16): every page that names the pictures names it.
     for (const page of [p, part(terms, l), part(del, l)]) assert.ok(page.includes('PDF'), l + ' PDF');
     assert.ok(p.includes({ ar: 'ملف PDF فيُرسل كما هو', fr: 'Un PDF est envoyé tel quel', en: 'A PDF is sent as it is' }[l]), l + ' PDF as it is');
